@@ -130,6 +130,38 @@
       display: flex;
     }
 
+    /* 講完故事後的發亮閃動引導按鈕 */
+    .cta-beacon {
+      position: relative;
+      animation: ctaPulse 1.15s ease-in-out infinite;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.2), 0 0 0 0 rgba(250, 204, 21, 0.85), 0 0 26px rgba(250, 204, 21, 0.9) !important;
+      border: 4px solid #fef08a !important;
+    }
+    .cta-beacon::after {
+      content: "👆";
+      position: absolute;
+      right: -12px;
+      top: -18px;
+      font-size: 2.1rem;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25));
+      animation: fingerTap 0.9s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ctaPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 8px 0 rgba(15, 23, 42, 0.2), 0 0 0 0 rgba(250, 204, 21, 0.85), 0 0 20px rgba(250, 204, 21, 0.75);
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 8px 0 rgba(15, 23, 42, 0.2), 0 0 0 14px rgba(250, 204, 21, 0), 0 0 34px rgba(250, 204, 21, 1);
+      }
+    }
+    @keyframes fingerTap {
+      0%, 100% { transform: translateY(0) rotate(-12deg); }
+      50% { transform: translateY(6px) rotate(-4deg) scale(1.1); }
+    }
+
     .feedback-box {
       background: #fef9c3;
       border: 3px solid #facc15;
@@ -226,9 +258,16 @@
           const stName = currentStory ? currentStory.childName : Rewards.getDisplayName();
           narrationBanner.textContent = message || `🗣️ 狗狗正在說故事給 ${stName} 聽，講完再按喔！`;
           narrationBanner.classList.add("show");
+          document.querySelectorAll(".cta-beacon").forEach((el) => el.classList.remove("cta-beacon"));
         } else {
           narrationBanner.classList.remove("show");
           document.querySelectorAll(".story-choice-card").forEach((el) => el.classList.remove("reading-active"));
+          const nextBtn = document.getElementById("next-page-btn");
+          if (nextBtn) nextBtn.classList.add("cta-beacon");
+          const endBtn = document.getElementById("to-ending-btn");
+          if (endBtn && solvedPage2) endBtn.classList.add("cta-beacon");
+          const chantBtn = document.getElementById("chant-echo-btn");
+          if (chantBtn) chantBtn.classList.add("cta-beacon");
         }
       }
 
@@ -275,6 +314,12 @@
                 lang: "zh-TW",
                 expressive: true,
                 basePitch
+              },
+              {
+                text: `${st.childName}，點下面發亮的按鈕，看看接下來發生什麼事喔！`,
+                lang: "zh-TW",
+                rate: 0.94,
+                pitch: basePitch + 0.18
               }
             ],
             () => setNarrationLocked(false)
