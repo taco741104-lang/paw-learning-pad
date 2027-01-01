@@ -1,4 +1,4 @@
-const CACHE_NAME = "pup-learning-pad-v3";
+const CACHE_NAME = "pup-learning-pad-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./shared/sfx.js",
   "./shared/speech.js",
   "./shared/rewards.js",
+  "./shared/recorder.js",
   "./data/curriculum.js",
   "./data/stories.js",
   "./games/colors.html",

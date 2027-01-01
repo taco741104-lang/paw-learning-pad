@@ -160,10 +160,11 @@
   <script defer src="../shared/sfx.js"></script>
   <script defer src="../shared/speech.js"></script>
   <script defer src="../shared/rewards.js"></script>
+  <script defer src="../shared/recorder.js"></script>
   <script defer src="../data/stories.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const { Badges, Sfx, Speech, Rewards, Stories } = window.PupPad;
+      const { Badges, Sfx, Speech, Rewards, Recorder, Stories } = window.PupPad;
       Rewards.bindHomeButton(document.getElementById("home-btn"));
 
       let activeTheme = "random";
@@ -310,6 +311,9 @@
             🎵 安全小口訣：${st.chant}
           </div>
           <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button id="chant-echo-btn" class="toy-btn btn-pink" style="padding:14px 24px; font-size:1.15rem;">
+              🎤 跟著唸口訣並錄音！
+            </button>
             <button id="another-story-btn" class="toy-btn btn-purple" style="padding:14px 26px; font-size:1.15rem;">
               🎲 再變一個新故事！
             </button>
@@ -318,6 +322,15 @@
             </button>
           </div>
         `;
+        document.getElementById("chant-echo-btn").onclick = () => {
+          Recorder.openEchoModal({
+            labelEn: st.theme.title,
+            labelZh: st.chant,
+            emoji: st.theme.icon,
+            speakZh: st.chant,
+            pupId: st.pup.id
+          });
+        };
         document.getElementById("another-story-btn").onclick = () => {
           Sfx.unlock(); Sfx.pop();
           startNewStory(activeTheme);

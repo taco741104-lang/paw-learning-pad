@@ -70,6 +70,7 @@
           <div id="prompt-pup"></div>
           <p id="prompt-msg" class="prompt-text">點點禮物盒，看看躲著誰！</p>
           <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+          <button id="echo-btn" class="toy-btn small-icon echo-trigger-btn">🎤 跟讀錄音</button>
         </div>
 
         <div id="cards-grid" class="choice-grid three-col"></div>
@@ -81,16 +82,18 @@
   <script defer src="../shared/sfx.js"></script>
   <script defer src="../shared/speech.js"></script>
   <script defer src="../shared/rewards.js"></script>
+  <script defer src="../shared/recorder.js"></script>
   <script defer src="../data/curriculum.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      const { Badges, Sfx, Speech, Rewards, Recorder, Curriculum } = window.PupPad;
       Rewards.bindHomeButton(document.getElementById("home-btn"));
 
       let mode = "peek";
       let category = "fruits";
       let starsInRound = 0;
       let targetItem = null;
+      let activeEchoWord = Curriculum.WORDS.fruits.items[0];
       let lockClick = false;
       const revealed = new Set();
 
@@ -98,6 +101,7 @@
       const promptMsg = document.getElementById("prompt-msg");
       const promptPup = document.getElementById("prompt-pup");
       const replayBtn = document.getElementById("replay-btn");
+      const echoBtn = document.getElementById("echo-btn");
 
       function updateStarsUI() {
         document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
@@ -114,6 +118,8 @@
 
         promptPup.innerHTML = Badges.pupAvatarSvg("rocky", 64);
         promptMsg.textContent = `${name}，點開盒子認識「${cat.titleZh.replace(/.*?\s/, "")}」！`;
+        activeEchoWord = cat.items[0];
+        echoBtn.textContent = `🎤 唸「${activeEchoWord.en}」`;
 
         grid.innerHTML = "";
         cat.items.forEach((item) => {
@@ -135,6 +141,8 @@
           card.onclick = (e) => {
             Sfx.unlock();
             Sfx.pop();
+            activeEchoWord = item;
+            echoBtn.textContent = `🎤 唸「${item.en}」`;
             if (!revealed.has(item.id)) {
               revealed.add(item.id);
               renderPeek();
@@ -160,6 +168,8 @@
 
         const pool = [...cat.items].sort(() => Math.random() - 0.5).slice(0, optionCount);
         targetItem = pool[Math.floor(Math.random() * pool.length)];
+        activeEchoWord = targetItem;
+        echoBtn.textContent = `🎤 唸「${targetItem.en}」`;
 
         const state = Rewards.getState();
         const name = Rewards.getDisplayName(state);
@@ -230,6 +240,18 @@
         if (mode === "peek") renderPeek();
         else renderQuest();
       }
+
+      echoBtn.onclick = () => {
+        const w = activeEchoWord || Curriculum.WORDS.fruits.items[0];
+        Recorder.openEchoModal({
+          labelEn: w.en,
+          labelZh: w.zh,
+          emoji: w.emoji,
+          speakEn: w.en,
+          speakZh: w.zh,
+          pupId: category === "animals" ? "marshall" : "rocky"
+        });
+      };
 
       document.querySelectorAll("[data-mode]").forEach((btn) => {
         btn.onclick = () => {

@@ -78,6 +78,7 @@
           <div id="prompt-pup"></div>
           <p id="prompt-msg" class="prompt-text">點破氣球，看看裡面躲著什麼動物或水果！</p>
           <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+          <button id="echo-btn" class="toy-btn small-icon echo-trigger-btn">🎤 跟讀錄音</button>
         </div>
 
         <div id="cards-grid" class="letters-grid"></div>
@@ -89,22 +90,25 @@
   <script defer src="../shared/sfx.js"></script>
   <script defer src="../shared/speech.js"></script>
   <script defer src="../shared/rewards.js"></script>
+  <script defer src="../shared/recorder.js"></script>
   <script defer src="../data/curriculum.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      const { Badges, Sfx, Speech, Rewards, Recorder, Curriculum } = window.PupPad;
       Rewards.bindHomeButton(document.getElementById("home-btn"));
 
       let mode = "explore";
       let groupIdx = 0;
       let starsInRound = 0;
       let targetItem = null;
+      let activeEchoLetter = Curriculum.LETTER_GROUPS[0].items[0];
       let lockClick = false;
 
       const grid = document.getElementById("cards-grid");
       const promptMsg = document.getElementById("prompt-msg");
       const promptPup = document.getElementById("prompt-pup");
       const replayBtn = document.getElementById("replay-btn");
+      const echoBtn = document.getElementById("echo-btn");
       const groupTabs = document.getElementById("group-tabs");
 
       function updateStarsUI() {
@@ -138,6 +142,8 @@
 
         promptPup.innerHTML = Badges.pupAvatarSvg("skye", 64);
         promptMsg.textContent = `${name}，點點看 ${group.label} 的氣球會飛出什麼喔！`;
+        activeEchoLetter = group.items[0];
+        echoBtn.textContent = `🎤 唸「${activeEchoLetter.letter}」`;
 
         grid.innerHTML = "";
         group.items.forEach((item) => {
@@ -152,6 +158,8 @@
           card.onclick = (e) => {
             Sfx.unlock();
             Sfx.pop();
+            activeEchoLetter = item;
+            echoBtn.textContent = `🎤 唸「${item.letter} · ${item.anchorEn}」`;
             card.classList.remove("correct-flash");
             void card.offsetWidth;
             card.classList.add("correct-flash");
@@ -170,6 +178,8 @@
         const group = Curriculum.LETTER_GROUPS[groupIdx];
         const pool = [...group.items].sort(() => Math.random() - 0.5).slice(0, 3);
         targetItem = pool[Math.floor(Math.random() * pool.length)];
+        activeEchoLetter = targetItem;
+        echoBtn.textContent = `🎤 唸「${targetItem.letter}」`;
 
         const state = Rewards.getState();
         const name = Rewards.getDisplayName(state);
@@ -241,6 +251,19 @@
         if (mode === "explore") renderExplore();
         else renderQuest();
       }
+
+      echoBtn.onclick = () => {
+        const it = activeEchoLetter || Curriculum.LETTER_GROUPS[0].items[0];
+        const speakLetter = it.letter === "A" ? "Letter A" : it.letter;
+        Recorder.openEchoModal({
+          labelEn: `${it.letter} · ${it.anchorEn}`,
+          labelZh: it.anchorZh,
+          emoji: it.emoji,
+          speakEn: `${speakLetter}! ${it.letter} is for ${it.anchorEn}.`,
+          speakZh: it.anchorZh,
+          pupId: "skye"
+        });
+      };
 
       document.querySelectorAll("[data-mode]").forEach((btn) => {
         btn.onclick = () => {

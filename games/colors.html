@@ -55,6 +55,7 @@
           <div id="prompt-pup"></div>
           <p id="prompt-msg" class="prompt-text">點點看每個狗狗徽章是什麼顏色吧！</p>
           <button id="replay-prompt-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+          <button id="echo-btn" class="toy-btn small-icon echo-trigger-btn">🎤 跟讀錄音</button>
         </div>
 
         <div id="cards-grid" class="choice-grid three-col"></div>
@@ -66,10 +67,11 @@
   <script defer src="../shared/sfx.js"></script>
   <script defer src="../shared/speech.js"></script>
   <script defer src="../shared/rewards.js"></script>
+  <script defer src="../shared/recorder.js"></script>
   <script defer src="../data/curriculum.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      const { Badges, Sfx, Speech, Rewards, Recorder, Curriculum } = window.PupPad;
       const COLORS = Curriculum.COLORS;
 
       Rewards.bindHomeButton(document.getElementById("home-btn"));
@@ -77,6 +79,7 @@
       let mode = "explore";
       let optionCount = 2;
       let targetColor = null;
+      let activeEchoColor = COLORS[0];
       let starsInRound = 0;
       let lockClick = false;
 
@@ -84,6 +87,7 @@
       const promptMsg = document.getElementById("prompt-msg");
       const promptPup = document.getElementById("prompt-pup");
       const replayBtn = document.getElementById("replay-prompt-btn");
+      const echoBtn = document.getElementById("echo-btn");
       const diffGroup = document.getElementById("difficulty-group");
 
       function updateStarsUI() {
@@ -117,6 +121,8 @@
           card.onclick = (e) => {
             Sfx.unlock();
             Sfx.pop();
+            activeEchoColor = c;
+            echoBtn.textContent = `🎤 唸「${c.en}」`;
             card.classList.remove("correct-flash");
             void card.offsetWidth;
             card.classList.add("correct-flash");
@@ -147,6 +153,8 @@
 
         const pool = [...COLORS].sort(() => Math.random() - 0.5).slice(0, optionCount);
         targetColor = pool[Math.floor(Math.random() * pool.length)];
+        activeEchoColor = targetColor;
+        echoBtn.textContent = `🎤 唸「${targetColor.en}」`;
         const state = Rewards.getState();
         const name = Rewards.getDisplayName(state);
 
@@ -210,6 +218,18 @@
         Sfx.unlock();
         Sfx.pop();
         speakQuestion();
+      };
+
+      echoBtn.onclick = () => {
+        const c = activeEchoColor || COLORS[0];
+        Recorder.openEchoModal({
+          labelEn: c.en,
+          labelZh: c.zh,
+          emoji: "🎨",
+          speakEn: c.en,
+          speakZh: c.zh,
+          pupId: c.pupId
+        });
       };
 
       document.querySelectorAll("[data-mode]").forEach((btn) => {
