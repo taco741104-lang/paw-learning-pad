@@ -35,7 +35,29 @@
       icon: "🛡️",
       badgeName: "機警保護小勇者",
       colorClass: "btn-orange",
+      soundCue: "🙅‍♀️ 搖頭說不要！",
+      actionHint: "🙌 雙手交叉比個大叉叉：我不拿！",
       chant: "不認識的人給東西，搖搖頭說不可以！馬上跑回爸媽旁，保護自己最聰明！"
+    },
+    adventure: {
+      id: "adventure",
+      title: "森林聲音大冒險",
+      icon: "🐻",
+      badgeName: "大耳朵探險家",
+      colorClass: "btn-green",
+      soundCue: "👂 沙沙沙… 咚咚咚！",
+      actionHint: "🐾 學小動物一起叫一聲、跳一跳！",
+      chant: "豎起耳朵聽一聽，沙沙咚咚真有趣！大膽觀察動動腦，天天快樂去探險！"
+    },
+    manners: {
+      id: "manners",
+      title: "禮貌魔法樹",
+      icon: "🤝",
+      badgeName: "暖心禮貌小精靈",
+      colorClass: "btn-purple",
+      soundCue: "✨ 叮咚！魔法亮晶晶！",
+      actionHint: "💖 點點頭說聲「請」和「謝謝」！",
+      chant: "想玩玩具先說請，收到幫忙說謝謝！不小心撞到說對不起，大家都是好朋友！"
     }
   };
 
@@ -190,6 +212,75 @@
       unsafeChoice: { emoji: "🥤😋", label: "口好渴拿起來喝一口", reply: "不行喔，{name}！已經打開的飲料或不認識的人給的東西不能喝！我們要馬上問爸爸媽媽！" },
       scene3Emoji: "💪🌈",
       scene3: "{name}堅持等爸爸確認，爸爸稱讚{name}有超強安全雷達，還給了{name}一個大大的擊掌！"
+    },
+
+    // ================= 5. 生動互動探險：森林聲音大冒險 (3 變體) =================
+    {
+      themeId: "adventure",
+      id: "adv_bear_hat",
+      soundCue: "🐻 咚！咚！咚！",
+      actionHint: "🎩 摸摸頭頂，學大熊用力踏步！",
+      scene1Emoji: "🐻🎩🌳",
+      scene1: "{setting}，{name}和{pup}走進大森林！突然聽見「咚、咚、咚！」的大腳步聲！原來是大棕熊在找他不見的紅帽子！這時草叢裡傳來「沙沙沙… 啾啾啾！」的聲音！",
+      question: "草叢裡是誰在講話呢？牠指著高高的樹梢告訴{name}紅帽子在哪裡喔！",
+      safeChoice: { emoji: "🦊🌳", label: "尖耳朵小狐狸指著大樹上", reply: "哇！答對了！{name}猜中了，是橘色小狐狸「呀呀呀！」叫著幫忙，大熊在樹枝上找到紅帽子囉！" },
+      unsafeChoice: { emoji: "🪨😴", label: "是一塊正在睡覺的大石頭", reply: "哈哈！大石頭不會「沙沙沙」跟「啾啾」叫喔！{pup}悄悄提醒{name}：再看一次有尖耳朵的小動物！" },
+      scene3Emoji: "🎉🐻🧢",
+      scene3: "大棕熊戴回紅帽子，開心地轉圈圈，還請{name}和{pup}吃甜滋滋的蜂蜜鬆餅呢！"
+    },
+    {
+      themeId: "adventure",
+      id: "adv_rain_puddle",
+      soundCue: "🌧️ 滴答滴答… 撲通！",
+      actionHint: "🐸 學小青蛙「呱呱！」跳起來！",
+      scene1Emoji: "🌧️🐸💦",
+      scene1: "{setting}，天空下起「滴答滴答」的小雨！{name}穿上亮晶晶的雨鞋，跟{pup}一起在草地上散步！突然「撲通！」一聲，水窪裡跳出一個綠綠的小東西！",
+      question: "在雨天水窪裡「呱呱！撲通！」跳高高的是誰呀，{name}？",
+      safeChoice: { emoji: "🐸💧", label: "愛玩水的小青蛙呱呱", reply: "叮咚！{name}好厲害！小青蛙「呱呱呱！」跟{name}打招呼，還比賽誰跳得高呢！" },
+      unsafeChoice: { emoji: "🦁🔥", label: "會噴火的獅子王", reply: "哎呀！獅子不喜歡在雨水窪裡「呱呱」叫喔！{pup}幫{name}提示：綠綠的、會跳跳的小動物！" },
+      scene3Emoji: "🌈👢✨",
+      scene3: "雨停了，天上出現大彩虹！{name}踩著小水花跟{pup}一起唱歌跳舞，真是超級神奇的一天！"
+    },
+    {
+      themeId: "adventure",
+      id: "adv_picnic_sniffer",
+      soundCue: "🧺 呼呼… 嘶溜！",
+      actionHint: "👃 用力吸一口氣，聞聞看有多香！",
+      scene1Emoji: "🧺🐘🍌",
+      scene1: "{setting}，{name}和{pup}鋪好野餐墊，正準備吃香蕉跟蘋果！突然「轟隆、轟隆」地板微微搖晃，一個長長的鼻子從樹後面伸出來，「叭嗚——！」吹了一陣大風！",
+      question: "哇！有長長鼻子會「叭嗚！」叫的大動物是誰呀，{name}？",
+      safeChoice: { emoji: "🐘🍌", label: "溫柔的大象先生", reply: "答對了！就是長鼻子大象！大象用鼻子「呼——」變出彩色泡泡送給{name}玩！" },
+      unsafeChoice: { emoji: "🐟🌊", label: "在水裡游的小金魚", reply: "噗哈哈！小金魚沒有長長的鼻子也不會在草地上「轟隆隆」走路啦！{name}再猜猜看！" },
+      scene3Emoji: "🫧🐘🥳",
+      scene3: "{name}分了一根甜香蕉給大象，大象開心地噴出滿天七彩泡泡，大家笑得好大聲！"
+    },
+
+    // ================= 6. 暖心習慣繪本：禮貌魔法樹 (2 變體) =================
+    {
+      themeId: "manners",
+      id: "manners_swing",
+      soundCue: "✨ 叮鈴鈴！魔法發光！",
+      actionHint: "🙏 雙手合起來說「請借我玩，謝謝！」",
+      scene1Emoji: "🎠🧸✨",
+      scene1: "{setting}，{name}和{pup}來到魔法公園，看到一隻小兔子正在玩超好玩的彩色積木車！{name}好想好想也推推看喔！",
+      question: "想玩小兔子的積木車時，{name}怎麼說魔法樹才會開出金花呢？",
+      safeChoice: { emoji: "🗣️💖", label: "笑咪咪說「請問可以借我玩嗎？」", reply: "哇塞！魔法樹「叮鈴鈴」開出金色花朵！小兔子開心地說：「當然可以，謝謝{name}這麼有禮貌！」" },
+      unsafeChoice: { emoji: "😤✋", label: "不說話直接用力搶過來", reply: "哎呀！直接搶走的話小兔子會嚇一跳哭哭喔！{pup}牽著{name}的小手，我們用溫柔的魔法詞彙試試看！" },
+      scene3Emoji: "🌸🐰🤝",
+      scene3: "{name}跟小兔子輪流推積木車，玩完還一起說「謝謝你！」兩個人變成最要好的朋友囉！"
+    },
+    {
+      themeId: "manners",
+      id: "manners_bump",
+      soundCue: "💥 哎唷！輕輕撞到！",
+      actionHint: "🫂 輕輕拍拍對方說「對不起，你還好嗎？」",
+      scene1Emoji: "🎈🐶💥",
+      scene1: "{setting}，{name}抱著氣球跑呀跑，一不小心「咚！」輕輕撞到旁邊正在畫畫的小貓咪，小貓咪的蠟筆滾到地上了！",
+      question: "不小心撞到好朋友時，{name}該怎麼做最棒呢？",
+      safeChoice: { emoji: "🫂🖍️", label: "趕快說對不起並幫忙撿蠟筆", reply: "太溫暖了，{name}！小貓咪「喵嗚」笑著說沒關係，魔法樹也閃閃發光稱讚{name}最貼心！" },
+      unsafeChoice: { emoji: "🙈💨", label: "裝作沒看到趕快跑走", reply: "小貓咪會以為{name}沒有關心他而難過喔！{pup}陪著{name}勇敢過去說對不起、幫忙撿起來！" },
+      scene3Emoji: "🐱🎨🌟",
+      scene3: "小貓咪把最漂亮的彩虹畫送給{name}！{name}今天又收穫了一個閃亮亮的暖心徽章！"
     }
   ];
 
@@ -228,18 +319,28 @@
     ];
     if (Math.random() > 0.5) choices.reverse();
 
+    const extraCue = {
+      seatbelt: { soundCue: "🚗 噗噗！喀嚓扣好！", actionHint: "🙌 雙手比出扣安全帶「喀嚓」的動作！" },
+      brushing: { soundCue: "🪥 刷刷刷！泡泡來了！", actionHint: "😁 張大嘴巴「啊——」一起假裝刷刷牙！" },
+      road: { soundCue: "🚦 紅燈停、綠燈行！", actionHint: "✋ 伸出小手牽緊旁邊的大人！" }
+    };
+    const themeMeta = THEMES[targetTheme];
+    const fallbackMeta = extraCue[targetTheme] || {};
+
     return {
       scenarioId: scenario.id,
-      theme: THEMES[targetTheme],
+      theme: themeMeta,
       pup,
       childName: safeName,
+      soundCue: scenario.soundCue || themeMeta.soundCue || fallbackMeta.soundCue || "✨ 叮咚！",
+      actionHint: scenario.actionHint || themeMeta.actionHint || fallbackMeta.actionHint || "👏 跟狗狗一起拍拍手！",
       scene1Emoji: scenario.scene1Emoji,
       scene1Text: fill(scenario.scene1),
       questionText: fill(scenario.question),
       choices,
       scene3Emoji: scenario.scene3Emoji,
       scene3Text: fill(scenario.scene3),
-      chant: THEMES[targetTheme].chant
+      chant: themeMeta.chant
     };
   }
 

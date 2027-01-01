@@ -73,7 +73,7 @@
         let rate = lang.startsWith("zh") ? 0.9 : 0.85;
         let pauseAfter = 130;
 
-        if (/危險|不行|糟糕|停下來|怪物|不可以|千萬|哭哭|痛痛|不能|差一點/.test(chunk)) {
+        if (/危險|不行|糟糕|停下來|怪物|不可以|千萬|哭哭|痛痛|不能|差一點|搶走|撞到/.test(chunk)) {
           pitch = basePitch - 0.16;
           rate = lang.startsWith("zh") ? 0.82 : 0.8;
           pauseAfter = 220;
@@ -81,7 +81,7 @@
           pitch = basePitch + 0.16;
           rate = lang.startsWith("zh") ? 0.88 : 0.84;
           pauseAfter = 210;
-        } else if (/[！!]|太棒|耶|好棒|刷刷|喀嚓|叮咚|哇|歡呼|超級|好厲害|大聲/.test(chunk)) {
+        } else if (/[！!]|太棒|耶|好棒|刷刷|喀嚓|叮咚|叮鈴|哇|歡呼|超級|好厲害|大聲|撲通|咚|沙沙|呼呼|噗噗|呱呱|叭嗚|轟隆|滴答|啾啾/.test(chunk)) {
           pitch = basePitch + 0.22;
           rate = lang.startsWith("zh") ? 0.97 : 0.9;
           pauseAfter = 180;

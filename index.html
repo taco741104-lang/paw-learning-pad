@@ -117,6 +117,15 @@
       text-align: left;
     }
 
+    .fun-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .fun-row { grid-template-columns: 1fr; }
+    }
+
     .story-badges-row {
       display: flex;
       gap: 6px;
@@ -250,21 +259,38 @@
           </a>
         </section>
 
-        <!-- 專屬安全故事屋橫幅 -->
-        <a href="games/stories.html" class="toy-btn btn-purple story-banner">
-          <div class="story-left">
-            <span style="font-size: 2.8rem;">📖</span>
-            <div>
-              <div style="font-size: 1.35rem; font-weight: 900;">汪汪隊安全故事屋</div>
-              <div id="story-banner-sub" style="font-size: 0.96rem; font-weight: 700; opacity: 0.95;">
-                以你為主角！每次隨機變換的安全互動繪本
+        <!-- 故事屋與兒歌歡唱屋 -->
+        <div class="fun-row">
+          <a href="games/stories.html" class="toy-btn btn-purple story-banner">
+            <div class="story-left">
+              <span style="font-size: 2.6rem;">📖</span>
+              <div>
+                <div style="font-size: 1.28rem; font-weight: 900;">汪汪隊互動故事屋</div>
+                <div id="story-banner-sub" style="font-size: 0.92rem; font-weight: 700; opacity: 0.95;">
+                  以你為主角！生動冒險與安全繪本
+                </div>
               </div>
             </div>
-          </div>
-          <div class="story-badges-row" id="story-badges-preview" title="已收集的安全故事徽章">
-            <span>🚗</span><span>🪥</span><span>🚦</span><span>🛡️</span>
-          </div>
-        </a>
+            <div class="story-badges-row" id="story-badges-preview" title="已收集的故事徽章">
+              <span>🚗</span><span>🪥</span><span>🚦</span><span>🛡️</span><span>🐻</span><span>🤝</span>
+            </div>
+          </a>
+
+          <a href="games/songs.html" class="toy-btn btn-orange story-banner">
+            <div class="story-left">
+              <span style="font-size: 2.6rem;">🎵</span>
+              <div>
+                <div style="font-size: 1.28rem; font-weight: 900;">兒歌歡唱屋</div>
+                <div style="font-size: 0.92rem; font-weight: 700; opacity: 0.95;">
+                  小星星・生日快樂・兩隻老虎・ABC 歡唱
+                </div>
+              </div>
+            </div>
+            <div class="story-badges-row">
+              <span>🌟</span><span>🎂</span><span>🐯</span><span>🦈</span>
+            </div>
+          </a>
+        </div>
       </div>
     </div>
   </main>
@@ -368,13 +394,15 @@
         document.getElementById("mascot-avatar").innerHTML = Badges.pupAvatarSvg(pup.id, 88);
         document.getElementById("hero-greeting").textContent = `嗨！${displayName}，今天要幫誰出任務？`;
         document.getElementById("hero-subtext").textContent = `${pup.nameZh}：${pup.catchphraseZh} 點選下面圖卡開始玩！`;
-        document.getElementById("story-banner-sub").textContent = `以 ${displayName} 為主角！坐車・刷牙・馬路・防陌生人`;
+        document.getElementById("story-banner-sub").textContent = `以 ${displayName} 為主角！安全・冒險・禮貌互動故事`;
 
         const themeIcons = [
           { id: "seatbelt", icon: "🚗" },
           { id: "brushing", icon: "🪥" },
           { id: "road", icon: "🚦" },
-          { id: "stranger", icon: "🛡️" }
+          { id: "stranger", icon: "🛡️" },
+          { id: "adventure", icon: "🐻" },
+          { id: "manners", icon: "🤝" }
         ];
         document.getElementById("story-badges-preview").innerHTML = themeIcons
           .map((t) => {

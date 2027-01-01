@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎵 汪汪隊兒歌歡唱屋 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .player-stage {
+      background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%);
+      border: 4px solid #f9a8d4;
+      border-radius: 28px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 7px 0 #fbcfe8;
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    }
+
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .lyrics-card {
+      background: #fffbeb;
+      border: 3px solid #fde047;
+      border-radius: 20px;
+      padding: 12px 16px;
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .lyrics-action {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .lyrics-lines {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .song-tools-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .songs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .song-btn {
+      min-height: 112px;
+      padding: 14px 12px;
+      border-radius: 24px;
+      flex-direction: column;
+      text-align: center;
+      gap: 6px;
+      border: 4px solid transparent;
+    }
+
+    .song-btn.active-song {
+      border-color: #fef08a;
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.55), 0 8px 0 rgba(15, 23, 42, 0.2) !important;
+      transform: scale(1.03);
+    }
+
+    .song-emoji {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .song-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .song-sub {
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🎵 兒歌歡唱屋</div>
+          </div>
+          <div class="top-right">
+            <button id="sing-echo-btn" class="toy-btn small-icon echo-trigger-btn">🎤 我也要唱！</button>
+          </div>
+        </header>
+
+        <section class="player-stage">
+          <div class="player-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div id="song-pup-avatar"></div>
+              <div>
+                <div id="now-song-title" style="font-size:1.25rem; font-weight:900; color:#831843;">🌟 一閃一閃小星星</div>
+                <div id="now-song-sub" style="font-size:0.9rem; font-weight:800; color:#64748b;">Super Simple Songs · 點選下方兒歌切換播放</div>
+              </div>
+            </div>
+            <a id="yt-external-link" href="https://www.youtube.com/watch?v=yCjJyiqpAuU" target="_blank" rel="noopener noreferrer" class="toy-btn small-icon" style="text-decoration:none; font-size:0.92rem;">
+              📺 在 YouTube 開啟
+            </a>
+          </div>
+
+          <div class="video-frame-wrap">
+            <iframe
+              id="yt-player"
+              src=""
+              title="幼兒歡唱兒歌播放器"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <div class="lyrics-card">
+            <div id="lyrics-action" class="lyrics-action"></div>
+            <div id="lyrics-lines" class="lyrics-lines"></div>
+          </div>
+
+          <div class="song-tools-row">
+            <button id="piano-btn" class="toy-btn btn-yellow" style="padding:11px 20px; font-size:1rem; display:none;">
+              🎹 離線鋼琴伴奏唱一次
+            </button>
+          </div>
+        </section>
+
+        <section class="songs-grid" id="songs-grid" aria-label="兒歌按鈕列表"></section>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../shared/recorder.js"></script>
+  <script defer src="../data/songs.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Rewards, Recorder, Songs } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      const state = Rewards.getState();
+      const childName = Rewards.getDisplayName(state);
+      const SONGS = Songs.SONGS;
+
+      let activeSong = SONGS[0];
+      let pianoTimers = [];
+
+      const grid = document.getElementById("songs-grid");
+      const iframe = document.getElementById("yt-player");
+      const pianoBtn = document.getElementById("piano-btn");
+
+      document.getElementById("song-pup-avatar").innerHTML = Badges.pupAvatarSvg(state.favoritePup, 54);
+
+      function stopPiano() {
+        pianoTimers.forEach((t) => clearTimeout(t));
+        pianoTimers = [];
+      }
+
+      function playMelody(melody) {
+        stopPiano();
+        Sfx.unlock();
+        if (!melody || !melody.length) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        let offset = 0.05;
+        melody.forEach(([freq, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + offset);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + dur * 0.92);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + dur);
+          offset += dur;
+        });
+        pianoTimers.push(setTimeout(() => { try { ctx.close(); } catch (_) {} }, offset * 1000 + 300));
+      }
+
+      function selectSong(song, autoplay = true) {
+        activeSong = song;
+        stopPiano();
+        const fillName = (txt) => String(txt || "").replaceAll("{name}", childName);
+
+        document.getElementById("now-song-title").textContent = `${song.emoji} ${song.titleZh}`;
+        document.getElementById("now-song-sub").textContent = `${song.titleEn} · ${song.channel}`;
+        document.getElementById("yt-external-link").href = `https://www.youtube.com/watch?v=${song.videoId}`;
+        document.getElementById("lyrics-action").textContent = fillName(song.actionTip);
+        document.getElementById("lyrics-lines").innerHTML = song.lyrics.map((l) => `<div>${fillName(l)}</div>`).join("");
+
+        const ap = autoplay ? "&autoplay=1" : "";
+        iframe.src = `https://www.youtube.com/embed/${song.videoId}?rel=0&playsinline=1${ap}`;
+
+        if (song.melody && song.melody.length) {
+          pianoBtn.style.display = "inline-flex";
+          pianoBtn.textContent = `🎹 離線鋼琴伴奏：${song.titleZh}`;
+        } else {
+          pianoBtn.style.display = "none";
+        }
+
+        renderButtons();
+      }
+
+      function renderButtons() {
+        grid.innerHTML = "";
+        SONGS.forEach((song) => {
+          const btn = document.createElement("button");
+          btn.className = `toy-btn ${song.btnClass} song-btn` + (song.id === activeSong.id ? " active-song" : "");
+          btn.innerHTML = `
+            <span class="song-emoji">${song.emoji}</span>
+            <span class="song-title">${song.titleZh}</span>
+            <span class="song-sub">${song.titleEn}</span>
+          `;
+          btn.onclick = (e) => {
+            Sfx.unlock();
+            Sfx.pop();
+            Badges.spawnTapSparks(e.clientX || 200, e.clientY || 300, song.emoji);
+            selectSong(song, true);
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      pianoBtn.onclick = () => {
+        // 停止 YouTube 影片聲音改用鋼琴清唱
+        iframe.src = `https://www.youtube.com/embed/${activeSong.videoId}?rel=0&playsinline=1`;
+        playMelody(activeSong.melody);
+      };
+
+      document.getElementById("sing-echo-btn").onclick = () => {
+        stopPiano();
+        // 暫停播放器避免麥克風收到背景音樂
+        iframe.src = `https://www.youtube.com/embed/${activeSong.videoId}?rel=0&playsinline=1`;
+        Recorder.openEchoModal({
+          labelEn: activeSong.titleEn,
+          labelZh: `${activeSong.titleZh} — 換 ${childName} 大聲唱一段吧！`,
+          emoji: activeSong.emoji,
+          speakEn: activeSong.lyrics[0].replaceAll("{name}", childName),
+          speakZh: activeSong.lyrics[1].replaceAll("{name}", childName),
+          pupId: state.favoritePup
+        });
+      };
+
+      selectSong(SONGS[0], false);
+    });
+  </script>
+</body>
+</html>

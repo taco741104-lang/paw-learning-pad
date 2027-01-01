@@ -27,11 +27,43 @@
       flex-wrap: wrap;
     }
 
+    .story-theater-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #fef9c3 55%, #fce7f3 100%);
+      border: 3px solid #f9a8d4;
+      border-radius: 26px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
     .story-illustration {
-      font-size: clamp(3.6rem, 9vw, 5.2rem);
+      font-size: clamp(3.8rem, 10vw, 5.4rem);
       text-align: center;
       line-height: 1.15;
-      padding: 10px 0;
+    }
+
+    .sound-cue-pill {
+      display: inline-block;
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      color: #b45309;
+      font-weight: 900;
+      font-size: 0.98rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 0 #fde047;
+    }
+
+    .action-hint-pill {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #6b21a8;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 4px 14px;
+      border-radius: 999px;
     }
 
     .story-body {
@@ -214,6 +246,8 @@
             <button class="seg-btn" data-theme="brushing">🪥 刷牙打怪獸</button>
             <button class="seg-btn" data-theme="road">🚦 馬路不亂跑</button>
             <button class="seg-btn" data-theme="stranger">🛡️ 防陌生人</button>
+            <button class="seg-btn" data-theme="adventure">🐻 森林冒險</button>
+            <button class="seg-btn" data-theme="manners">🤝 禮貌魔法</button>
           </div>
         </div>
 
@@ -404,7 +438,11 @@
         if (page === 1) {
           stage.innerHTML = `
             ${headerHtml}
-            <div class="story-illustration floaty">${st.scene1Emoji}</div>
+            <div id="theater-box" class="story-theater-box" title="點點看舞台會發出可愛音效喔！">
+              <div class="sound-cue-pill">${st.soundCue}</div>
+              <div class="story-illustration floaty">${st.scene1Emoji}</div>
+              <div class="action-hint-pill">${st.actionHint}</div>
+            </div>
             <div class="story-body">${formatNameHighlight(st.scene1Text, st.childName)}</div>
             <div style="display:flex; justify-content:center;">
               <button id="next-page-btn" class="toy-btn btn-purple" style="padding:16px 36px; font-size:1.25rem;">
@@ -412,6 +450,12 @@
               </button>
             </div>
           `;
+          document.getElementById("theater-box").onclick = (e) => {
+            if (isNarrating) return;
+            Sfx.unlock();
+            Sfx.bark();
+            Badges.spawnTapSparks(e.clientX || 200, e.clientY || 220, "✨");
+          };
           document.getElementById("next-page-btn").onclick = () => {
             Sfx.unlock(); Sfx.pop();
             page = 2;
