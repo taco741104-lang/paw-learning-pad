@@ -319,7 +319,11 @@
                 text: `${st.childName}，點下面發亮的按鈕，看看接下來發生什麼事喔！`,
                 lang: "zh-TW",
                 rate: 0.94,
-                pitch: basePitch + 0.18
+                pitch: basePitch + 0.18,
+                onStart: () => {
+                  const nb = document.getElementById("next-page-btn");
+                  if (nb) nb.classList.add("cta-beacon");
+                }
               }
             ],
             () => setNarrationLocked(false)
@@ -457,7 +461,19 @@
                 solvedPage2 = true;
                 nextWrap.style.display = "flex";
                 Speech.speakSequence(
-                  [{ text: ch.reply, lang: "zh-TW", expressive: true, basePitch: basePitch + 0.1 }],
+                  [
+                    { text: ch.reply, lang: "zh-TW", expressive: true, basePitch: basePitch + 0.1 },
+                    {
+                      text: `${st.childName}，點下面發亮的按鈕，一起看任務大結局喔！`,
+                      lang: "zh-TW",
+                      rate: 0.94,
+                      pitch: basePitch + 0.2,
+                      onStart: () => {
+                        const eb = document.getElementById("to-ending-btn");
+                        if (eb) eb.classList.add("cta-beacon");
+                      }
+                    }
+                  ],
                   () => setNarrationLocked(false)
                 );
               } else {
