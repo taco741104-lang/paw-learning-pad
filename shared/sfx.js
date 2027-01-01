@@ -82,6 +82,28 @@
     playTone(520, 0.09, "triangle", 0.2, 0.14);
   }
 
+  /** 故事開場閃亮音效 */
+  function storyIntro() {
+    playTone(523.25, 0.11, "sine", 0.16, 0);
+    playTone(659.25, 0.11, "sine", 0.16, 0.09);
+    playTone(783.99, 0.12, "sine", 0.18, 0.18);
+    playTone(1046.5, 0.26, "triangle", 0.18, 0.27);
+  }
+
+  /** 疑問好奇轉場音（進入選項前） */
+  function curious() {
+    playTone(392.0, 0.11, "sine", 0.15, 0);
+    playTone(493.88, 0.12, "sine", 0.16, 0.1);
+    playTone(587.33, 0.22, "triangle", 0.17, 0.2);
+  }
+
+  /** 口訣與星星閃爍音 */
+  function sparkle() {
+    playTone(783.99, 0.09, "sine", 0.14, 0);
+    playTone(987.77, 0.09, "sine", 0.14, 0.08);
+    playTone(1174.66, 0.18, "sine", 0.16, 0.16);
+  }
+
   function setMuted(v) {
     muted = !!v;
   }
@@ -98,6 +120,9 @@
     fanfare,
     gentleTry,
     bark,
+    storyIntro,
+    curious,
+    sparkle,
     setMuted,
     isMuted
   };

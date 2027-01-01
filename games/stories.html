@@ -257,13 +257,25 @@
       function speakCurrentPage() {
         if (!currentStory) return;
         const st = currentStory;
+        const basePitch = (Speech.PUP_PITCH && Speech.PUP_PITCH[st.pup.id]) || 1.08;
         setNarrationLocked(true);
 
         if (page === 1) {
+          Sfx.storyIntro();
           Speech.speakSequence(
             [
-              { text: `嗨，${st.childName}！今天換${st.pup.nameZh}陪你聽故事喔！`, lang: "zh-TW", rate: 0.92, pitch: 1.1 },
-              { text: st.scene1Text, lang: "zh-TW", rate: 0.9 }
+              {
+                text: `嗨，${st.childName}！今天換${st.pup.nameZh}陪你聽故事喔！`,
+                lang: "zh-TW",
+                expressive: true,
+                basePitch: basePitch + 0.08
+              },
+              {
+                text: st.scene1Text,
+                lang: "zh-TW",
+                expressive: true,
+                basePitch
+              }
             ],
             () => setNarrationLocked(false)
           );
@@ -271,25 +283,31 @@
         }
 
         if (page === 2) {
+          Sfx.curious();
           Speech.speakSequence(
             [
-              { text: st.questionText, lang: "zh-TW", rate: 0.9 },
+              { text: st.questionText, lang: "zh-TW", expressive: true, basePitch },
               {
                 text: `第一個圖案是：${st.choices[0].label}`,
                 lang: "zh-TW",
-                rate: 0.9,
+                rate: 0.92,
+                pitch: basePitch + 0.14,
+                pauseAfter: 180,
                 onStart: () => highlightChoice(0)
               },
               {
                 text: `第二個圖案是：${st.choices[1].label}`,
                 lang: "zh-TW",
-                rate: 0.9,
+                rate: 0.92,
+                pitch: basePitch + 0.14,
+                pauseAfter: 180,
                 onStart: () => highlightChoice(1)
               },
               {
                 text: `${st.childName}，請點選你覺得對的圖案喔！`,
                 lang: "zh-TW",
-                rate: 0.92,
+                rate: 0.94,
+                pitch: basePitch + 0.18,
                 onStart: () => highlightChoice(-1)
               }
             ],
@@ -300,8 +318,16 @@
 
         Speech.speakSequence(
           [
-            { text: st.scene3Text, lang: "zh-TW", rate: 0.9 },
-            { text: `${st.childName}太棒了！大家一起唸安全小口訣：${st.chant}`, lang: "zh-TW", rate: 0.9, pitch: 1.08 }
+            { text: st.scene3Text, lang: "zh-TW", expressive: true, basePitch: basePitch + 0.06 },
+            {
+              text: `${st.childName}太棒了！大家一起唸安全小口訣：`,
+              lang: "zh-TW",
+              rate: 0.95,
+              pitch: basePitch + 0.2,
+              pauseAfter: 160,
+              onStart: () => Sfx.sparkle()
+            },
+            { text: st.chant, lang: "zh-TW", expressive: true, basePitch: basePitch + 0.12 }
           ],
           () => setNarrationLocked(false)
         );
@@ -378,6 +404,7 @@
               fb.style.display = "block";
               fb.innerHTML = formatNameHighlight(ch.reply, st.childName);
               setNarrationLocked(true, `🗣️ ${st.pup.nameZh}正在跟 ${st.childName} 說話，聽完再按喔！`);
+              const basePitch = (Speech.PUP_PITCH && Speech.PUP_PITCH[st.pup.id]) || 1.08;
               if (ch.isSafe) {
                 Sfx.success();
                 btn.classList.add("safe-hit");
@@ -385,7 +412,7 @@
                 solvedPage2 = true;
                 nextWrap.style.display = "flex";
                 Speech.speakSequence(
-                  [{ text: ch.reply, lang: "zh-TW", rate: 0.92 }],
+                  [{ text: ch.reply, lang: "zh-TW", expressive: true, basePitch: basePitch + 0.1 }],
                   () => setNarrationLocked(false)
                 );
               } else {
@@ -394,7 +421,7 @@
                 void btn.offsetWidth;
                 btn.classList.add("unsafe-hit");
                 Speech.speakSequence(
-                  [{ text: ch.reply, lang: "zh-TW", rate: 0.92 }],
+                  [{ text: ch.reply, lang: "zh-TW", expressive: true, basePitch: basePitch - 0.04 }],
                   () => setNarrationLocked(false)
                 );
               }
