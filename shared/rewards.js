@@ -13,6 +13,9 @@
     holdToExit: true, // 預設需長按 0.75 秒返回大廳（防幼兒誤觸）；家長可於設定關閉
     stars: 0,
     bones: 0,
+    fedCount: 0,
+    activeAccessory: "",
+    placedStickers: ["🌈", "🦋"],
     storyBadges: [],
     soundMuted: false,
     onboarded: false
@@ -175,6 +178,59 @@
     };
   }
 
+  /**
+   * 動態鷹架提示 (Dynamic Scaffolding)：
+   * 若 8 秒無動作，或連續答錯 2 次，自動讓正確選項發光閃動並淡化其他干擾項，維持 3 歲幼兒成就感
+   */
+  function createHintHelper({ delayMs = 8000, getCorrectEl, getAllEls }) {
+    let timer = null;
+    let wrongCount = 0;
+
+    function clearVisuals() {
+      const all = (getAllEls && getAllEls()) || [];
+      all.forEach((el) => {
+        el.classList.remove("scaffold-hint", "scaffold-dim");
+      });
+    }
+
+    function triggerHint() {
+      const target = getCorrectEl && getCorrectEl();
+      if (!target) return;
+      const all = (getAllEls && getAllEls()) || [];
+      all.forEach((el) => {
+        if (el === target) {
+          el.classList.add("scaffold-hint");
+          el.classList.remove("scaffold-dim");
+        } else {
+          el.classList.add("scaffold-dim");
+        }
+      });
+    }
+
+    function reset() {
+      if (timer) clearTimeout(timer);
+      wrongCount = 0;
+      clearVisuals();
+      timer = setTimeout(triggerHint, delayMs);
+    }
+
+    function stop() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      clearVisuals();
+    }
+
+    function markWrong() {
+      wrongCount += 1;
+      if (wrongCount >= 2) {
+        if (timer) clearTimeout(timer);
+        triggerHint();
+      }
+    }
+
+    return { reset, stop, markWrong, triggerHint };
+  }
+
   global.PupPad = global.PupPad || {};
   global.PupPad.Rewards = {
     getState,
@@ -185,6 +241,7 @@
     unlockStoryBadge,
     showToast,
     bindHomeButton,
-    showCelebration
+    showCelebration,
+    createHintHelper
   };
 })(window);

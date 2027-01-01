@@ -558,3 +558,21 @@ html, body {
   box-shadow: 0 1px 0 #9d174d !important;
 }
 
+/* 動態鷹架提示（8 秒無動作或連錯 2 次自動發光引導） */
+.scaffold-hint {
+  border-color: #facc15 !important;
+  box-shadow: 0 8px 0 rgba(234, 179, 8, 0.45), 0 0 0 6px rgba(250, 204, 21, 0.45), 0 0 26px rgba(250, 204, 21, 0.9) !important;
+  animation: scaffoldPulse 1.1s ease-in-out infinite !important;
+}
+
+.scaffold-dim {
+  opacity: 0.48;
+  transform: scale(0.95);
+}
+
+@keyframes scaffoldPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+

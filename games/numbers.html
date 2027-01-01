@@ -130,6 +130,11 @@
       const promptPup = document.getElementById("prompt-pup");
       const replayBtn = document.getElementById("replay-btn");
       const echoBtn = document.getElementById("echo-btn");
+      const hintHelper = Rewards.createHintHelper({
+        delayMs: 8000,
+        getCorrectEl: () => area.querySelector('[data-correct="1"]'),
+        getAllEls: () => Array.from(area.querySelectorAll(".big-card"))
+      });
 
       function getPool() {
         return Curriculum.NUMBERS.filter((n) => (stage === 1 ? n.stage === 1 : true));
@@ -142,6 +147,7 @@
       }
 
       function renderExplore() {
+        hintHelper.stop();
         replayBtn.style.display = "none";
         const state = Rewards.getState();
         const name = Rewards.getDisplayName(state);
@@ -178,6 +184,7 @@
       }
 
       function renderDigMission() {
+        hintHelper.stop();
         lockClick = false;
         replayBtn.style.display = "inline-flex";
         const pool = getPool();
@@ -286,6 +293,7 @@
         pool.forEach((n) => {
           const card = document.createElement("button");
           card.className = "big-card num-card";
+          if (n.value === targetNum.value) card.dataset.correct = "1";
           card.innerHTML = `
             <div class="num-digit" style="font-size:3.8rem;">${n.value}</div>
             <div class="num-dots">${"🦴".repeat(Math.min(n.value, 5))}</div>
@@ -295,6 +303,7 @@
             Sfx.unlock();
             if (n.value === targetNum.value) {
               lockClick = true;
+              hintHelper.stop();
               Sfx.success();
               card.classList.add("correct-flash");
               Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, "⭐");
@@ -318,6 +327,7 @@
               }
             } else {
               Sfx.gentleTry();
+              hintHelper.markWrong();
               card.classList.remove("gentle-shake");
               void card.offsetWidth;
               card.classList.add("gentle-shake");
@@ -329,6 +339,7 @@
         area.innerHTML = "";
         area.appendChild(grid);
         speakTarget();
+        hintHelper.reset();
       }
 
       function refreshView() {

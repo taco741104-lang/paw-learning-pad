@@ -1,4 +1,4 @@
-const CACHE_NAME = "pup-learning-pad-v9";
+const CACHE_NAME = "pup-learning-pad-v10";
 const ASSETS = [
   "./",
   "./index.html",
@@ -18,7 +18,8 @@ const ASSETS = [
   "./games/letters.html",
   "./games/words.html",
   "./games/stories.html",
-  "./games/songs.html"
+  "./games/songs.html",
+  "./games/reward-house.html"
 ];
 
 self.addEventListener("install", (event) => {

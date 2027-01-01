@@ -102,6 +102,11 @@
       const promptPup = document.getElementById("prompt-pup");
       const replayBtn = document.getElementById("replay-btn");
       const echoBtn = document.getElementById("echo-btn");
+      const hintHelper = Rewards.createHintHelper({
+        delayMs: 8000,
+        getCorrectEl: () => grid.querySelector('[data-correct="1"]'),
+        getAllEls: () => Array.from(grid.querySelectorAll(".big-card"))
+      });
 
       function updateStarsUI() {
         document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
@@ -110,6 +115,7 @@
       }
 
       function renderPeek() {
+        hintHelper.stop();
         replayBtn.style.display = "none";
         grid.className = "choice-grid three-col";
         const cat = Curriculum.WORDS[category];
@@ -192,6 +198,7 @@
         pool.forEach((item) => {
           const card = document.createElement("button");
           card.className = "big-card word-card";
+          if (item.id === targetItem.id) card.dataset.correct = "1";
           card.innerHTML = `
             <div class="word-emoji" style="font-size:4.4rem;">${item.emoji}</div>
             <div class="word-en">${item.en}</div>
@@ -201,6 +208,7 @@
             Sfx.unlock();
             if (item.id === targetItem.id) {
               lockClick = true;
+              hintHelper.stop();
               Sfx.success();
               card.classList.add("correct-flash");
               Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, item.emoji);
@@ -224,6 +232,7 @@
               }
             } else {
               Sfx.gentleTry();
+              hintHelper.markWrong();
               card.classList.remove("gentle-shake");
               void card.offsetWidth;
               card.classList.add("gentle-shake");
@@ -234,6 +243,7 @@
         });
 
         speakTarget();
+        hintHelper.reset();
       }
 
       function refresh() {

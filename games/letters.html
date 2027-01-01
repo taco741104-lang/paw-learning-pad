@@ -110,6 +110,11 @@
       const replayBtn = document.getElementById("replay-btn");
       const echoBtn = document.getElementById("echo-btn");
       const groupTabs = document.getElementById("group-tabs");
+      const hintHelper = Rewards.createHintHelper({
+        delayMs: 8000,
+        getCorrectEl: () => grid.querySelector('[data-correct="1"]'),
+        getAllEls: () => Array.from(grid.querySelectorAll(".big-card"))
+      });
 
       function updateStarsUI() {
         document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
@@ -134,6 +139,7 @@
       }
 
       function renderExplore() {
+        hintHelper.stop();
         replayBtn.style.display = "none";
         grid.className = "letters-grid";
         const state = Rewards.getState();
@@ -198,6 +204,7 @@
         pool.forEach((item) => {
           const card = document.createElement("button");
           card.className = "big-card balloon-card";
+          if (item.letter === targetItem.letter) card.dataset.correct = "1";
           card.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${item.color})`;
           card.innerHTML = `
             <div class="balloon-letter" style="font-size:clamp(4.8rem, 12vw, 6.2rem);">${item.letter}</div>
@@ -208,6 +215,7 @@
             Sfx.unlock();
             if (item.letter === targetItem.letter) {
               lockClick = true;
+              hintHelper.stop();
               Sfx.success();
               card.innerHTML = `
                 <div class="balloon-emoji" style="font-size:clamp(4.2rem, 11vw, 5.4rem);">${item.emoji}</div>
@@ -235,6 +243,7 @@
               }
             } else {
               Sfx.gentleTry();
+              hintHelper.markWrong();
               card.classList.remove("gentle-shake");
               void card.offsetWidth;
               card.classList.add("gentle-shake");
@@ -245,6 +254,7 @@
         });
 
         speakTarget();
+        hintHelper.reset();
       }
 
       function refresh() {

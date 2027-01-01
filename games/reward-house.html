@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🦴 狗狗獎勵小屋 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .meadow-stage {
+      position: relative;
+      min-height: 270px;
+      border-radius: 28px;
+      border: 4px solid #86efac;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 54%, #86efac 54%, #4ade80 100%);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      box-shadow: 0 8px 0 #22c55e;
+      cursor: pointer;
+    }
+
+    .pup-stage-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 2;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .pup-stage-wrap.happy-jump {
+      animation: popCelebrate 0.65s ease;
+    }
+
+    .pup-accessory-overlay {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3.1rem;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .meadow-stickers {
+      position: absolute;
+      inset: 14px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .placed-sticker {
+      position: absolute;
+      font-size: 2.6rem;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.14));
+      transition: transform 0.18s ease;
+    }
+    .placed-sticker:active {
+      transform: scale(1.3) rotate(12deg);
+    }
+
+    .feed-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .section-box {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 14px 16px;
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+    }
+
+    .shelf-item {
+      padding: 10px 8px;
+      border-radius: 20px;
+      border: 3px solid #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .shelf-item.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 4px 0 #3b82f6;
+    }
+    .shelf-item.locked {
+      opacity: 0.52;
+      filter: grayscale(0.75);
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🦴 狗狗獎勵小屋</div>
+          </div>
+          <div class="top-right">
+            <div class="pill-badge gold">
+              <span>🦴 <strong id="bone-num">0</strong></span>
+              <span>⭐ <strong id="star-num">0</strong></span>
+            </div>
+          </div>
+        </header>
+
+        <!-- 互動大草原舞台 -->
+        <section id="meadow-stage" class="meadow-stage" title="點草原或狗狗都會有驚喜反應！">
+          <div id="meadow-stickers" class="meadow-stickers"></div>
+          <div id="pup-wrap" class="pup-stage-wrap floaty">
+            <div id="pup-acc" class="pup-accessory-overlay"></div>
+            <div id="pup-svg"></div>
+          </div>
+          <div id="pup-mood" class="pill-badge" style="margin-top:8px; z-index:2;">
+            💖 已餵狗狗吃了 <strong id="fed-num">0</strong> 根金骨頭！
+          </div>
+        </section>
+
+        <!-- 餵食按鈕 -->
+        <div class="feed-row">
+          <button id="feed-bone-btn" class="toy-btn btn-yellow" style="padding:16px 28px; font-size:1.25rem;">
+            🦴 餵狗狗吃 1 根金骨頭！
+          </button>
+          <button id="pet-pup-btn" class="toy-btn btn-pink" style="padding:16px 24px; font-size:1.2rem;">
+            🤗 摸摸狗狗頭
+          </button>
+        </div>
+
+        <!-- 狗狗變裝配件 -->
+        <section class="section-box">
+          <h2 class="section-heading">👑 幫狗狗戴上可愛配件（收集星星自動解鎖！）</h2>
+          <div id="acc-grid" class="shelf-grid"></div>
+        </section>
+
+        <!-- 草原貼紙牆 -->
+        <section class="section-box">
+          <h2 class="section-heading">🌟 草原貼紙牆（點選已解鎖的貼紙貼到草原上！）</h2>
+          <div id="sticker-grid" class="shelf-grid"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      const ACCESSORIES = [
+        { id: "",        emoji: "🐶", label: "原本造型", needStars: 0 },
+        { id: "👑",      emoji: "👑", label: "金色皇冠", needStars: 0 },
+        { id: "🎀",      emoji: "🎀", label: "粉紅蝴蝶結", needStars: 2 },
+        { id: "🕶️",      emoji: "🕶️", label: "酷酷墨鏡", needStars: 4 },
+        { id: "🎓",      emoji: "🎓", label: "聰明博士帽", needStars: 6 },
+        { id: "🌈",      emoji: "🌈", label: "彩虹光環", needStars: 8 }
+      ];
+
+      const STICKERS = [
+        { emoji: "🌈", label: "彩虹", needStars: 0, pos: [10, 12] },
+        { emoji: "🦋", label: "蝴蝶", needStars: 0, pos: [78, 16] },
+        { emoji: "🍎", label: "蘋果", needStars: 1, pos: [12, 66] },
+        { emoji: "🍓", label: "草莓", needStars: 2, pos: [82, 68] },
+        { emoji: "🐱", label: "小貓", needStars: 3, pos: [24, 58] },
+        { emoji: "🦁", label: "獅子", needStars: 4, pos: [70, 56] },
+        { emoji: "🎈", label: "氣球", needStars: 5, pos: [22, 16] },
+        { emoji: "🚗", label: "小車", needStars: 6, pos: [84, 42] },
+        { emoji: "🐘", label: "大象", needStars: 8, pos: [6, 42] },
+        { emoji: "🦄", label: "獨角獸", needStars: 10, pos: [66, 20] }
+      ];
+
+      const pupWrap = document.getElementById("pup-wrap");
+
+      function render() {
+        const s = Rewards.getState();
+        const pup = Badges.PUPS[s.favoritePup] || Badges.PUPS.chase;
+
+        document.getElementById("bone-num").textContent = s.bones;
+        document.getElementById("star-num").textContent = s.stars;
+        document.getElementById("fed-num").textContent = s.fedCount || 0;
+        document.getElementById("pup-svg").innerHTML = Badges.pupAvatarSvg(pup.id, 136);
+        document.getElementById("pup-acc").textContent = s.activeAccessory || "";
+
+        // 繪製貼在草原上的貼紙
+        const stickerLayer = document.getElementById("meadow-stickers");
+        stickerLayer.innerHTML = "";
+        const placed = s.placedStickers || [];
+        STICKERS.filter((st) => placed.includes(st.emoji)).forEach((st) => {
+          const span = document.createElement("span");
+          span.className = "placed-sticker";
+          span.textContent = st.emoji;
+          span.style.left = st.pos[0] + "%";
+          span.style.top = st.pos[1] + "%";
+          span.onclick = (e) => {
+            e.stopPropagation();
+            Sfx.unlock(); Sfx.sparkle();
+            Badges.spawnTapSparks(e.clientX || 200, e.clientY || 200, st.emoji);
+          };
+          stickerLayer.appendChild(span);
+        });
+
+        // 配件架
+        const accGrid = document.getElementById("acc-grid");
+        accGrid.innerHTML = "";
+        ACCESSORIES.forEach((acc) => {
+          const unlocked = s.stars >= acc.needStars;
+          const btn = document.createElement("button");
+          btn.className = "shelf-item" + (s.activeAccessory === acc.id ? " active" : "") + (unlocked ? "" : " locked");
+          btn.innerHTML = `
+            <span style="font-size:2rem;">${acc.emoji}</span>
+            <span>${acc.label}</span>
+            <span style="font-size:0.78rem; color:#64748b;">${unlocked ? "點我配戴" : `需 ${acc.needStars} ⭐`}</span>
+          `;
+          btn.onclick = () => {
+            Sfx.unlock();
+            if (!unlocked) {
+              Sfx.gentleTry();
+              Rewards.showToast(`再收集 ${acc.needStars - s.stars} 顆星星就解鎖「${acc.label}」囉！`);
+              return;
+            }
+            Sfx.success();
+            Rewards.saveState({ activeAccessory: acc.id });
+            render();
+          };
+          accGrid.appendChild(btn);
+        });
+
+        // 貼紙架
+        const stGrid = document.getElementById("sticker-grid");
+        stGrid.innerHTML = "";
+        STICKERS.forEach((st) => {
+          const unlocked = s.stars >= st.needStars;
+          const isPlaced = placed.includes(st.emoji);
+          const btn = document.createElement("button");
+          btn.className = "shelf-item" + (isPlaced ? " active" : "") + (unlocked ? "" : " locked");
+          btn.innerHTML = `
+            <span style="font-size:2rem;">${st.emoji}</span>
+            <span>${st.label}</span>
+            <span style="font-size:0.78rem; color:#64748b;">${unlocked ? (isPlaced ? "已貼上 ✅" : "點我貼上") : `需 ${st.needStars} ⭐`}</span>
+          `;
+          btn.onclick = () => {
+            Sfx.unlock();
+            if (!unlocked) {
+              Sfx.gentleTry();
+              Rewards.showToast(`再收集 ${st.needStars - s.stars} 顆星星就解鎖「${st.label}」貼紙喔！`);
+              return;
+            }
+            Sfx.pop();
+            const next = isPlaced ? placed.filter((x) => x !== st.emoji) : [...placed, st.emoji];
+            Rewards.saveState({ placedStickers: next });
+            render();
+          };
+          stGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById("feed-bone-btn").onclick = (e) => {
+        Sfx.unlock();
+        const s = Rewards.getState();
+        const name = Rewards.getDisplayName(s);
+        const pup = Badges.PUPS[s.favoritePup] || Badges.PUPS.chase;
+
+        // 首次進來如果還沒有骨頭，送 1 根免費體驗點心讓 3 歲立刻體驗餵食樂趣！
+        if (s.bones <= 0 && (s.fedCount || 0) === 0) {
+          Sfx.fanfare();
+          Rewards.saveState({ fedCount: 1 });
+          pupWrap.classList.remove("happy-jump");
+          void pupWrap.offsetWidth;
+          pupWrap.classList.add("happy-jump");
+          Badges.burstConfetti(20);
+          Speech.speakStory(`喀滋喀滋！好好吃喔！謝謝${name}請${pup.nameZh}吃見面禮小骨頭！去玩任務可以賺更多金骨頭喔！`);
+          render();
+          return;
+        }
+
+        if (s.bones <= 0) {
+          Sfx.gentleTry();
+          Speech.speakStory(`${name}，金骨頭吃光光囉！我們去玩顏色、數字或故事任務賺金骨頭吧！`);
+          Rewards.showToast("🦴 目前沒有金骨頭了，去玩任務就能賺到喔！");
+          return;
+        }
+
+        Sfx.fanfare();
+        Rewards.saveState({ bones: s.bones - 1, fedCount: (s.fedCount || 0) + 1 });
+        pupWrap.classList.remove("happy-jump");
+        void pupWrap.offsetWidth;
+        pupWrap.classList.add("happy-jump");
+        Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, "💖");
+        Badges.burstConfetti(24);
+        Speech.speakStory(`喀滋喀滋！太美味了！謝謝${name}餵${pup.nameZh}吃金骨頭！我最喜歡${name}了！`);
+        render();
+      };
+
+      function petPup(e) {
+        Sfx.unlock();
+        Sfx.bark();
+        const s = Rewards.getState();
+        const name = Rewards.getDisplayName(s);
+        const pup = Badges.PUPS[s.favoritePup] || Badges.PUPS.chase;
+        pupWrap.classList.remove("happy-jump");
+        void pupWrap.offsetWidth;
+        pupWrap.classList.add("happy-jump");
+        Badges.spawnTapSparks(e.clientX || 220, e.clientY || 200, "❤️");
+        Speech.speakStory(`汪汪！好舒服喔，謝謝${name}摸摸${pup.nameZh}！`);
+      }
+
+      document.getElementById("pet-pup-btn").onclick = petPup;
+      pupWrap.onclick = (e) => { e.stopPropagation(); petPup(e); };
+
+      // 點草原空白處也有音樂星星彩蛋（No Dead Ends!）
+      document.getElementById("meadow-stage").onclick = (e) => {
+        Sfx.unlock();
+        Sfx.sparkle();
+        Badges.spawnTapSparks(e.clientX || 200, e.clientY || 180, "🎵");
+      };
+
+      render();
+    });
+  </script>
+</body>
+</html>

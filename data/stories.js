@@ -58,6 +58,46 @@
       soundCue: "✨ 叮咚！魔法亮晶晶！",
       actionHint: "💖 點點頭說聲「請」和「謝謝」！",
       chant: "想玩玩具先說請，收到幫忙說謝謝！不小心撞到說對不起，大家都是好朋友！"
+    },
+    washing: {
+      id: "washing",
+      title: "洗手趕走小病菌",
+      icon: "🧼",
+      badgeName: "泡泡潔手小超人",
+      colorClass: "btn-blue",
+      soundCue: "🫧 搓搓搓！泡泡變大了！",
+      actionHint: "🙌 手心手背一起搓出香香泡泡（Wash hands!）",
+      chant: "回家飯前先洗手，肥皂泡泡搓一搓！Wash hands 洗乾淨，小病菌全部跑光光！"
+    },
+    veggies: {
+      id: "veggies",
+      title: "蔬菜超人力量大",
+      icon: "🥦",
+      badgeName: "活力蔬菜小超人",
+      colorClass: "btn-green",
+      soundCue: "💪 咔滋咔滋！能量滿滿！",
+      actionHint: "🥦 假裝咬一口蔬菜，秀出超人小肌肉！",
+      chant: "紅蘿蔔、花椰菜，咔滋咔滋真厲害！營養超人來幫忙，跑得又快又強壯！"
+    },
+    cleanup: {
+      id: "cleanup",
+      title: "玩具回家睡覺囉",
+      icon: "🧸",
+      badgeName: "整齊收納小隊長",
+      colorClass: "btn-yellow",
+      soundCue: "📦 咻咻咻！玩具回家囉！",
+      actionHint: "🧸 一起唱 Clean up，幫玩具找回自己的家！",
+      chant: "玩具玩完要回家，Clean up 一起收好它！地板乾淨不絆倒，明天繼續快樂玩！"
+    },
+    calm: {
+      id: "calm",
+      title: "氣噗噗深呼吸",
+      icon: "🌬️",
+      badgeName: "冷靜魔法小天使",
+      colorClass: "btn-pink",
+      soundCue: "🌬️ 吸一口氣… 呼——吹泡泡！",
+      actionHint: "🫧 聞香香花朵吸氣，再慢慢呼氣吹大泡泡！",
+      chant: "生氣難過沒關係，鼻子吸氣聞花香！嘴巴呼氣吹泡泡，心裡平靜真舒服！"
     }
   };
 
@@ -281,6 +321,118 @@
       unsafeChoice: { emoji: "🙈💨", label: "裝作沒看到趕快跑走", reply: "小貓咪會以為{name}沒有關心他而難過喔！{pup}陪著{name}勇敢過去說對不起、幫忙撿起來！" },
       scene3Emoji: "🐱🎨🌟",
       scene3: "小貓咪把最漂亮的彩虹畫送給{name}！{name}今天又收穫了一個閃亮亮的暖心徽章！"
+    },
+
+    // ================= 7. 洗手趕走小病菌 (2 變體，融入 Wash hands / Apple) =================
+    {
+      themeId: "washing",
+      id: "wash_playground",
+      soundCue: "🫧 沙沙搓泡泡！Wash hands!",
+      actionHint: "🙌 手心搓搓、手背搓搓，把病菌沖走！",
+      scene1Emoji: "🛝👐🦠",
+      scene1: "{setting}，{name}和{pup}在溜滑梯玩完回到家，桌上放著香噴噴的紅蘋果 Apple！可是用放大鏡一看，小手上藏著好多看不見的「小病菌」！",
+      question: "吃蘋果 Apple 之前，{name}要先做什麼才不會肚子痛痛？",
+      safeChoice: { emoji: "🧼🫧", label: "用肥皂搓泡泡洗手 Wash hands!", reply: "哇！香香的泡泡把小病菌全部沖進水管啦！{pup}稱讚：{name}的小手好乾淨！" },
+      unsafeChoice: { emoji: "🍎👐", label: "不洗手直接抓蘋果吃", reply: "哎呀！小病菌會跟著蘋果跑進{name}的肚子裡搗蛋喔！我們先去洗手再吃好嗎？" },
+      scene3Emoji: "✨🍎😋",
+      scene3: "{name}洗完香香手手，大口咬下脆脆的紅蘋果 Apple，又甜又健康！"
+    },
+    {
+      themeId: "washing",
+      id: "wash_soap_bubbles",
+      soundCue: "💧 嘩啦嘩啦！水花飛起來！",
+      actionHint: "🫧 舉起雙手假裝吹出大肥皂泡泡！",
+      scene1Emoji: "🐾🧼💧",
+      scene1: "{setting}，{name}跟{pup}剛摸完可愛的小狗 Dog 和小貓 Cat，準備要吃點心餅乾囉！",
+      question: "洗手的時候，只用水沖一秒鐘夠嗎？{name}要怎麼洗才乾淨？",
+      safeChoice: { emoji: "🫧🙌", label: "抹肥皂搓手心手背再沖乾淨", reply: "太棒了，{name}！手心搓搓、手背搓搓，Wash hands 洗得亮晶晶！" },
+      unsafeChoice: { emoji: "💨💧", label: "隨便沾一下水就跑走", reply: "小病菌最喜歡偷躲在指縫裡喔！{pup}陪{name}一起用肥皂把牠們趕跑！" },
+      scene3Emoji: "🍪🌟🐶",
+      scene3: "{name}的小手香噴噴，跟{pup}一起開心地分享點心餅乾！"
+    },
+
+    // ================= 8. 蔬菜超人力量大 (2 變體，融入 Carrot / Green) =================
+    {
+      themeId: "veggies",
+      id: "veggie_power",
+      soundCue: "🥦 咔滋咔滋！超人變身！",
+      actionHint: "💪 假裝吃一口花椰菜，舉起手臂秀力量！",
+      scene1Emoji: "🍽️🥦🥕",
+      scene1: "{setting}，晚餐時間到了！{name}的碗裡有綠色 Green 的花椰菜小樹，還有橘色 Orange 的紅蘿蔔！{pup}說吃下牠們會得到超能力喔！",
+      question: "想要長高高、跑得跟{pup}一樣快，{name}要怎麼吃晚餐？",
+      safeChoice: { emoji: "🥦😋", label: "勇敢咬一口綠色花椰菜", reply: "咔滋咔滋！綠色蔬菜超人送給{name}滿滿能量！{pup}歡呼：{name}變得好有力氣！" },
+      unsafeChoice: { emoji: "🙅🍽️", label: "把蔬菜全部推到旁邊不吃", reply: "蔬菜超人沒辦法幫{name}充電，會變得沒力氣跑跑喔！我們先試著咬一小口看看！" },
+      scene3Emoji: "🦸‍♂️🌈✨",
+      scene3: "{name}把蔬菜吃光光，變成活力滿滿的超級小隊長，連爸爸媽媽都拍拍手！"
+    },
+    {
+      themeId: "veggies",
+      id: "veggie_rainbow_plate",
+      soundCue: "🌈 紅橙黃綠！彩虹餐盤！",
+      actionHint: "😋 摸摸肚子說「Yummy! 真好吃！」",
+      scene1Emoji: "🍅🌽🥦",
+      scene1: "{setting}，{name}和{pup}在餐廳點了一份「彩虹餐盤」：有紅紅番茄 Red、黃黃玉米 Yellow、還有綠綠青菜 Green！",
+      question: "每一種顏色的食物都有不同魔法，{name}要怎麼吃最健康？",
+      safeChoice: { emoji: "🌈🥄", label: "紅黃綠每一種都吃一點點", reply: "好厲害，{name}！彩虹超人合體成功！眼睛亮晶晶、身體健康又強壯！" },
+      unsafeChoice: { emoji: "🍟🙅", label: "只吃薯條都不吃青菜", reply: "只吃炸物沒有蔬菜魔法幫忙，肚子會不舒服喔！{pup}陪{name}一起挑戰一口彩虹蔬菜！" },
+      scene3Emoji: "🏆🥗💖",
+      scene3: "{name}完成了彩虹餐盤大挑戰，獲得「活力蔬菜小超人」閃亮徽章！"
+    },
+
+    // ================= 9. 玩具回家睡覺囉 (2 變體，融入 Clean up / Ball / Car) =================
+    {
+      themeId: "cleanup",
+      id: "cleanup_cars",
+      soundCue: "🚗 嘟嘟！玩具車進車庫！",
+      actionHint: "📦 假裝把玩具車放進箱子裡說 Clean up!",
+      scene1Emoji: "🚗⚽🧸",
+      scene1: "{setting}，{name}和{pup}在客廳玩了好多小汽車 Car 和球球 Ball，地上到處都是玩具！現在天黑了，玩具們也想回家睡覺囉。",
+      question: "玩完玩具準備吃飯或睡覺時，{name}要先做什麼才安全？",
+      safeChoice: { emoji: "📦✨", label: "一起唱 Clean up 把玩具收進箱子", reply: "咻咻咻！小汽車 Car 開進箱子車庫囉！{pup}稱讚{name}是最棒的收納小隊長！" },
+      unsafeChoice: { emoji: "🦶💥", label: "全部丟在地上不管它", reply: "哎唷！如果玩具留在地上，晚上走路沒看到會踩到滑倒痛痛喔！我們幫{name}的玩具找回家！" },
+      scene3Emoji: "🏠🌟😴",
+      scene3: "玩具們整整齊齊躺在箱子裡說晚安，客廳變得好寬敞，{name}好有成就感！"
+    },
+    {
+      themeId: "cleanup",
+      id: "cleanup_books",
+      soundCue: "📖 排排站！故事書回家！",
+      actionHint: "📚 雙手假裝把書本疊整齊！",
+      scene1Emoji: "📖🧩🐻",
+      scene1: "{setting}，{name}看完最喜歡的故事書 Book，還拼了動物拼圖。這時媽媽喊準備出門去公園囉！",
+      question: "出門前，故事書 Book 和拼圖散在地上，{name}怎麼做最好？",
+      safeChoice: { emoji: "📚🤝", label: "把故事書排回書架再出發", reply: "太棒了，{name}！書本排排站好整齊，下次想看馬上就找得到！" },
+      unsafeChoice: { emoji: "🏃💨", label: "直接跑出門不管書本", reply: "故事書的書頁被踩到會破掉哭哭喔！{pup}幫{name}數一二三，一起把書收好！" },
+      scene3Emoji: "🌳🎈😊",
+      scene3: "一分鐘就收得乾乾淨淨！{name}開開心心跟{pup}出發去公園玩溜滑梯囉！"
+    },
+
+    // ================= 10. 氣噗噗深呼吸 (2 變體，情緒繪本) =================
+    {
+      themeId: "calm",
+      id: "calm_blocks",
+      soundCue: "🌬️ 吸氣聞花香… 呼——吹泡泡！",
+      actionHint: "🫧 鼻子深深吸氣，嘴巴慢慢吹出大泡泡！",
+      scene1Emoji: "🧱💥😤",
+      scene1: "{setting}，{name}很認真蓋了一座好高好高的積木城堡，結果不小心「嘩啦！」全部倒下來了！{name}覺得心裡熱熱的、好生氣好想哭！",
+      question: "心裡氣噗噗的時候，{name}可以用什麼魔法讓自己變舒服？",
+      safeChoice: { emoji: "🌸🌬️", label: "鼻子吸氣聞花香、嘴巴慢慢呼氣", reply: "呼——！生氣小火球被{name}吹走了！{pup}抱抱{name}說：慢慢來，我們再一起蓋一座更棒的！" },
+      unsafeChoice: { emoji: "💢🧱", label: "生氣亂丟積木大喊大叫", reply: "亂丟積木可能會砸到自己或{pup}痛痛喔！生氣沒關係，{pup}陪{name}一起深呼吸三次！" },
+      scene3Emoji: "🏰💖🌈",
+      scene3: "冷靜下來的{name}跟{pup}合作蓋出了超級大城堡，比剛剛還要穩固漂亮呢！"
+    },
+    {
+      themeId: "calm",
+      id: "calm_wait_turn",
+      soundCue: "🎵 1、2、3… 慢慢等！",
+      actionHint: "🤗 抱抱自己拍拍胸口說「我可以慢慢等！」",
+      scene1Emoji: "🛝⏳🐶",
+      scene1: "{setting}，{name}和{pup}來到公園玩溜滑梯，前面有兩位小朋友正在排隊，{name}好想馬上溜下來喔！",
+      question: "要輪流排隊等待的時候，{name}怎麼做最帥氣？",
+      safeChoice: { emoji: "🌬️😊", label: "深呼吸跟狗狗數 1、2、3 排隊等", reply: "太讚了，{name}！One, Two, Three！一下就輪到{name}了，排隊的小朋友最受歡迎！" },
+      unsafeChoice: { emoji: "😠👋", label: "用力推前面的小朋友插隊", reply: "推人會讓小朋友跌倒受傷哭哭喔！{pup}牽著{name}一起唱首歌排隊，時間過得超快！" },
+      scene3Emoji: "🎢🌟👏",
+      scene3: "「咻——！」輪到{name}溜下來了，大家一起開心地排隊輪流玩，笑聲傳遍整個公園！"
     }
   ];
 
