@@ -1,4 +1,4 @@
-const CACHE_NAME = "pup-learning-pad-v4";
+const CACHE_NAME = "pup-learning-pad-v5";
 const ASSETS = [
   "./",
   "./index.html",

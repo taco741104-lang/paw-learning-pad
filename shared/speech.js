@@ -7,6 +7,7 @@
   let voices = [];
   let lastSpeakAt = 0;
   let activeAudio = null;
+  let sequenceToken = 0;
 
   function loadVoices() {
     if (!synth) return;
@@ -31,6 +32,7 @@
   }
 
   function stopAll() {
+    sequenceToken += 1;
     if (activeAudio) {
       activeAudio.pause();
       activeAudio.currentTime = 0;
@@ -42,36 +44,49 @@
   }
 
   /**
-   * 依序朗讀多段語音（可混排 en-US 與 zh-TW，解決英文 TTS 唸不出中文名字的問題）
-   * @param {Array<{text: string, lang?: string, rate?: number, pitch?: number}>} segments
+   * 依序朗讀多段語音（支援每段 onStart 回呼與靜音/無語音安全解鎖）
+   * @param {Array<{text: string, lang?: string, rate?: number, pitch?: number, onStart?: Function}>} segments
    * @param {Function} [onDone]
    */
   function speakSequence(segments, onDone) {
-    if (!synth) {
+    const Rewards = global.PupPad && global.PupPad.Rewards;
+    const isMuted = Rewards && Rewards.getState().soundMuted;
+
+    const list = segments.filter((s) => s && s.text);
+    if (!synth || isMuted || !list.length) {
       if (onDone) onDone();
       return;
     }
+
+    const token = ++sequenceToken;
     const now = Date.now();
-    // 防止 3 歲連點造成 220ms 內重複重啟語音
     if (now - lastSpeakAt < 180) {
       synth.cancel();
     }
     lastSpeakAt = now;
     synth.cancel();
 
-    const list = segments.filter((s) => s && s.text);
-    if (!list.length) {
-      if (onDone) onDone();
-      return;
+    let idx = 0;
+    let segWatchdog = null;
+
+    function clearWatchdog() {
+      if (segWatchdog) {
+        clearTimeout(segWatchdog);
+        segWatchdog = null;
+      }
     }
 
-    let idx = 0;
     function next() {
+      clearWatchdog();
+      if (token !== sequenceToken) return;
       if (idx >= list.length) {
         if (onDone) onDone();
         return;
       }
       const seg = list[idx++];
+      if (typeof seg.onStart === "function") {
+        try { seg.onStart(); } catch (_) {}
+      }
       const u = new SpeechSynthesisUtterance(seg.text);
       const lang = seg.lang || "en-US";
       u.lang = lang;
@@ -79,8 +94,21 @@
       u.pitch = seg.pitch || 1.08;
       const v = pickVoice(lang.slice(0, 2));
       if (v) u.voice = v;
-      u.onend = next;
-      u.onerror = next;
+
+      let finished = false;
+      const advance = () => {
+        if (finished) return;
+        finished = true;
+        clearWatchdog();
+        next();
+      };
+
+      u.onend = advance;
+      u.onerror = advance;
+      // 防止少數行動瀏覽器遺失 onend 事件導致畫面鎖死
+      const fallbackMs = Math.max(3500, seg.text.length * 380);
+      segWatchdog = setTimeout(advance, fallbackMs);
+
       synth.speak(u);
     }
     next();

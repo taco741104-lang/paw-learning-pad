@@ -63,23 +63,34 @@
     }
 
     .story-choice-card {
-      min-height: 135px;
-      padding: 16px;
-      border-radius: 24px;
+      min-height: 205px;
+      padding: 20px 16px;
+      border-radius: 28px;
       border: 4px solid #cbd5e1;
       background: #ffffff;
-      box-shadow: 0 6px 0 #cbd5e1;
+      box-shadow: 0 7px 0 #cbd5e1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 12px;
       cursor: pointer;
       font-family: inherit;
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.22rem;
       color: #0f172a;
-      transition: transform 0.14s ease;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .story-choice-emoji {
+      font-size: clamp(4.2rem, 11vw, 5.8rem);
+      line-height: 1.05;
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12));
+    }
+    .story-choice-card.reading-active {
+      border-color: #eab308;
+      background: #fef9c3;
+      box-shadow: 0 7px 0 #eab308, 0 0 0 6px rgba(250, 204, 21, 0.35);
+      transform: scale(1.03);
     }
     .story-choice-card:active {
       transform: translateY(4px) scale(0.97);
@@ -94,6 +105,29 @@
       background: #fffbeb;
       border-color: #f59e0b;
       animation: gentleShake 0.4s ease;
+    }
+
+    /* 說故事期間鎖定操作管制 */
+    .narration-locked {
+      pointer-events: none !important;
+      opacity: 0.78;
+    }
+    .narration-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      color: #92400e;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-align: center;
+    }
+    .narration-banner.show {
+      display: flex;
     }
 
     .feedback-box {
@@ -151,6 +185,10 @@
           </div>
         </div>
 
+        <div id="narration-banner" class="narration-banner">
+          🗣️ 狗狗正在說故事，請專心聽完再點喔！
+        </div>
+
         <section id="story-stage" class="story-stage"></section>
       </div>
     </div>
@@ -174,6 +212,30 @@
       const recentIds = [];
 
       const stage = document.getElementById("story-stage");
+      const themeTabs = document.getElementById("theme-tabs");
+      const readAgainBtn = document.getElementById("read-again-btn");
+      const narrationBanner = document.getElementById("narration-banner");
+      let isNarrating = false;
+
+      function setNarrationLocked(locked, message) {
+        isNarrating = !!locked;
+        stage.classList.toggle("narration-locked", isNarrating);
+        themeTabs.classList.toggle("narration-locked", isNarrating);
+        readAgainBtn.classList.toggle("narration-locked", isNarrating);
+        if (isNarrating) {
+          const stName = currentStory ? currentStory.childName : Rewards.getDisplayName();
+          narrationBanner.textContent = message || `🗣️ 狗狗正在說故事給 ${stName} 聽，講完再按喔！`;
+          narrationBanner.classList.add("show");
+        } else {
+          narrationBanner.classList.remove("show");
+          document.querySelectorAll(".story-choice-card").forEach((el) => el.classList.remove("reading-active"));
+        }
+      }
+
+      function highlightChoice(idx) {
+        const cards = document.querySelectorAll("#choice-wrap .story-choice-card");
+        cards.forEach((c, i) => c.classList.toggle("reading-active", i === idx));
+      }
 
       function formatNameHighlight(text, childName) {
         if (!childName) return text;
@@ -194,13 +256,55 @@
 
       function speakCurrentPage() {
         if (!currentStory) return;
+        const st = currentStory;
+        setNarrationLocked(true);
+
         if (page === 1) {
-          Speech.speakStory(currentStory.scene1Text);
-        } else if (page === 2) {
-          Speech.speakStory(currentStory.questionText);
-        } else {
-          Speech.speakStory(`${currentStory.scene3Text} 大家一起唸安全口訣：${currentStory.chant}`);
+          Speech.speakSequence(
+            [
+              { text: `嗨，${st.childName}！今天換${st.pup.nameZh}陪你聽故事喔！`, lang: "zh-TW", rate: 0.92, pitch: 1.1 },
+              { text: st.scene1Text, lang: "zh-TW", rate: 0.9 }
+            ],
+            () => setNarrationLocked(false)
+          );
+          return;
         }
+
+        if (page === 2) {
+          Speech.speakSequence(
+            [
+              { text: st.questionText, lang: "zh-TW", rate: 0.9 },
+              {
+                text: `第一個圖案是：${st.choices[0].label}`,
+                lang: "zh-TW",
+                rate: 0.9,
+                onStart: () => highlightChoice(0)
+              },
+              {
+                text: `第二個圖案是：${st.choices[1].label}`,
+                lang: "zh-TW",
+                rate: 0.9,
+                onStart: () => highlightChoice(1)
+              },
+              {
+                text: `${st.childName}，請點選你覺得對的圖案喔！`,
+                lang: "zh-TW",
+                rate: 0.92,
+                onStart: () => highlightChoice(-1)
+              }
+            ],
+            () => setNarrationLocked(false)
+          );
+          return;
+        }
+
+        Speech.speakSequence(
+          [
+            { text: st.scene3Text, lang: "zh-TW", rate: 0.9 },
+            { text: `${st.childName}太棒了！大家一起唸安全小口訣：${st.chant}`, lang: "zh-TW", rate: 0.9, pitch: 1.08 }
+          ],
+          () => setNarrationLocked(false)
+        );
       }
 
       function renderPage() {
@@ -265,26 +369,34 @@
             const btn = document.createElement("button");
             btn.className = "story-choice-card";
             btn.innerHTML = `
-              <span style="font-size:3rem;">${ch.emoji}</span>
+              <span class="story-choice-emoji">${ch.emoji}</span>
               <span>${ch.label}</span>
             `;
             btn.onclick = (e) => {
+              if (isNarrating) return;
               Sfx.unlock();
               fb.style.display = "block";
               fb.innerHTML = formatNameHighlight(ch.reply, st.childName);
+              setNarrationLocked(true, `🗣️ ${st.pup.nameZh}正在跟 ${st.childName} 說話，聽完再按喔！`);
               if (ch.isSafe) {
                 Sfx.success();
                 btn.classList.add("safe-hit");
                 Badges.spawnTapSparks(e.clientX || 200, e.clientY || 300, "🌟");
                 solvedPage2 = true;
                 nextWrap.style.display = "flex";
-                Speech.speakStory(ch.reply);
+                Speech.speakSequence(
+                  [{ text: ch.reply, lang: "zh-TW", rate: 0.92 }],
+                  () => setNarrationLocked(false)
+                );
               } else {
                 Sfx.gentleTry();
                 btn.classList.remove("unsafe-hit");
                 void btn.offsetWidth;
                 btn.classList.add("unsafe-hit");
-                Speech.speakStory(ch.reply);
+                Speech.speakSequence(
+                  [{ text: ch.reply, lang: "zh-TW", rate: 0.92 }],
+                  () => setNarrationLocked(false)
+                );
               }
             };
             wrap.appendChild(btn);
@@ -343,6 +455,7 @@
       }
 
       document.getElementById("read-again-btn").onclick = () => {
+        if (isNarrating) return;
         Sfx.unlock();
         Sfx.pop();
         speakCurrentPage();
@@ -350,6 +463,7 @@
 
       document.querySelectorAll("[data-theme]").forEach((btn) => {
         btn.onclick = () => {
+          if (isNarrating) return;
           Sfx.unlock();
           Sfx.pop();
           document.querySelectorAll("[data-theme]").forEach((b) => b.classList.remove("active"));
