@@ -10,7 +10,7 @@
     enName: "",
     favoritePup: "chase",
     bilingual: true,
-    quickBack: false, // false = 需長按 0.8 秒返回大廳（防幼兒誤觸）
+    holdToExit: false, // false = 點一下「大廳」立即返回；家長可自行開啟長按防誤觸
     stars: 0,
     bones: 0,
     storyBadges: [],
@@ -60,7 +60,7 @@
   }
 
   /**
-   * 綁定「防誤觸回大廳」按鈕：預設長按 750ms 返回（若家長開啟 quickBack 則點一下返回）
+   * 綁定「回大廳」按鈕：預設點一下立即返回（若家長開啟 holdToExit 則需長按 700ms，並有提示）
    */
   function bindHomeButton(btnEl, homeUrl = "../index.html") {
     if (!btnEl) return;
@@ -68,7 +68,7 @@
     let timer = null;
     let interval = null;
     let startedAt = 0;
-    const HOLD_MS = 750;
+    const HOLD_MS = 700;
 
     function cancelHold() {
       if (timer) clearTimeout(timer);
@@ -84,10 +84,25 @@
       global.location.href = homeUrl;
     }
 
+    function showHoldHint() {
+      let tip = document.getElementById("hold-home-hint");
+      if (!tip) {
+        tip = document.createElement("div");
+        tip.id = "hold-home-hint";
+        tip.style.cssText =
+          "position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;font-size:0.95rem;z-index:99;box-shadow:0 6px 16px rgba(0,0,0,0.22);";
+        document.body.appendChild(tip);
+      }
+      tip.textContent = "🔒 請長按「大廳」0.7 秒返回";
+      tip.style.display = "block";
+      clearTimeout(tip._hideTimer);
+      tip._hideTimer = setTimeout(() => { tip.style.display = "none"; }, 1600);
+    }
+
     btnEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       const s = getState();
-      if (s.quickBack) {
+      if (!s.holdToExit) {
         goHome();
         return;
       }
@@ -99,9 +114,13 @@
       timer = setTimeout(goHome, HOLD_MS);
     });
 
-    ["pointerup", "pointerleave", "pointercancel"].forEach((evt) => {
-      btnEl.addEventListener(evt, cancelHold);
+    ["pointerup", "pointercancel"].forEach((evt) => {
+      btnEl.addEventListener(evt, () => {
+        if (timer && getState().holdToExit) showHoldHint();
+        cancelHold();
+      });
     });
+    btnEl.addEventListener("pointerleave", cancelHold);
   }
 
   /** 共用過關慶祝視窗 */

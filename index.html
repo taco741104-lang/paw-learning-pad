@@ -292,8 +292,8 @@
           <input id="toggle-bilingual" type="checkbox" style="width:22px; height:22px;" />
         </div>
         <div class="setting-row">
-          <span>🏠 遊戲內「回大廳」免長按</span>
-          <input id="toggle-quickback" type="checkbox" style="width:22px; height:22px;" />
+          <span>🔒 遊戲內「大廳」需長按防誤觸</span>
+          <input id="toggle-hold-exit" type="checkbox" style="width:22px; height:22px;" />
         </div>
       </div>
 
@@ -330,7 +330,7 @@
       const pupPicker = document.getElementById("setup-pup-picker");
       const extraSettings = document.getElementById("parent-extra-settings");
       const toggleBilingual = document.getElementById("toggle-bilingual");
-      const toggleQuickBack = document.getElementById("toggle-quickback");
+      const toggleHoldExit = document.getElementById("toggle-hold-exit");
       const soundBtn = document.getElementById("sound-toggle-btn");
 
       let selectedPup = Rewards.getState().favoritePup;
@@ -390,7 +390,7 @@
         enNameInput.value = s.enName || "";
         selectedPup = s.favoritePup || "chase";
         toggleBilingual.checked = !!s.bilingual;
-        toggleQuickBack.checked = !!s.quickBack;
+        toggleHoldExit.checked = !!s.holdToExit;
         extraSettings.style.display = isParentMode ? "block" : "none";
         renderPupPicker();
         setupModal.classList.remove("hidden");
@@ -404,7 +404,7 @@
           enName: enNameInput.value.trim(),
           favoritePup: selectedPup,
           bilingual: toggleBilingual.checked,
-          quickBack: toggleQuickBack.checked,
+          holdToExit: toggleHoldExit.checked,
           onboarded: true
         });
         setupModal.classList.add("hidden");

@@ -6,24 +6,39 @@
   <title>🔤 天天氣球大搜查 | 汪汪隊任務學習平板</title>
   <link rel="stylesheet" href="../shared/pad-theme.css" />
   <style>
+    .letters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, 1fr));
+      gap: 18px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
     .balloon-card {
-      min-height: 165px;
-      border-radius: 50% 50% 44% 44% / 46% 46% 54% 54%;
+      min-height: 225px;
+      border-radius: 42px;
       color: #ffffff;
       border: 5px solid #ffffff;
       position: relative;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      padding: 18px 14px;
+      gap: 10px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.22);
     }
     .balloon-letter {
-      font-size: 3.4rem;
+      font-size: clamp(4.4rem, 11vw, 5.8rem);
       font-weight: 900;
-      line-height: 1;
+      line-height: 0.95;
+    }
+    .balloon-emoji {
+      font-size: clamp(3.6rem, 9vw, 4.8rem);
+      line-height: 1.05;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
     }
     .balloon-anchor {
-      font-size: 1.05rem;
-      font-weight: 800;
-      background: rgba(255,255,255,0.25);
-      padding: 4px 12px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      background: rgba(255,255,255,0.28);
+      padding: 5px 16px;
       border-radius: 999px;
     }
   </style>
@@ -65,7 +80,7 @@
           <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
         </div>
 
-        <div id="cards-grid" class="choice-grid three-col"></div>
+        <div id="cards-grid" class="letters-grid"></div>
       </div>
     </div>
   </main>
@@ -116,7 +131,7 @@
 
       function renderExplore() {
         replayBtn.style.display = "none";
-        grid.className = "choice-grid three-col";
+        grid.className = "letters-grid";
         const state = Rewards.getState();
         const name = Rewards.getDisplayName(state);
         const group = Curriculum.LETTER_GROUPS[groupIdx];
@@ -131,7 +146,8 @@
           card.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${item.color})`;
           card.innerHTML = `
             <div class="balloon-letter">${item.letter}</div>
-            <div class="balloon-anchor">${item.emoji} ${item.anchorEn}</div>
+            <div class="balloon-emoji">${item.emoji}</div>
+            <div class="balloon-anchor">${item.anchorEn} · ${item.anchorZh}</div>
           `;
           card.onclick = (e) => {
             Sfx.unlock();
@@ -150,7 +166,7 @@
       function renderQuest() {
         lockClick = false;
         replayBtn.style.display = "inline-flex";
-        grid.className = "choice-grid two-col";
+        grid.className = "letters-grid";
         const group = Curriculum.LETTER_GROUPS[groupIdx];
         const pool = [...group.items].sort(() => Math.random() - 0.5).slice(0, 3);
         targetItem = pool[Math.floor(Math.random() * pool.length)];
@@ -174,8 +190,8 @@
           card.className = "big-card balloon-card";
           card.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${item.color})`;
           card.innerHTML = `
-            <div class="balloon-letter" style="font-size:3.8rem;">${item.letter}</div>
-            <div class="balloon-anchor" style="font-size:1.4rem;">🎈</div>
+            <div class="balloon-letter" style="font-size:clamp(4.8rem, 12vw, 6.2rem);">${item.letter}</div>
+            <div class="balloon-emoji" style="font-size:3rem;">🎈</div>
           `;
           card.onclick = (e) => {
             if (lockClick) return;
@@ -184,8 +200,8 @@
               lockClick = true;
               Sfx.success();
               card.innerHTML = `
-                <div style="font-size:3.4rem;">${item.emoji}</div>
-                <div class="balloon-anchor">${item.letter} · ${item.anchorEn}</div>
+                <div class="balloon-emoji" style="font-size:clamp(4.2rem, 11vw, 5.4rem);">${item.emoji}</div>
+                <div class="balloon-anchor">${item.letter} · ${item.anchorEn} (${item.anchorZh})</div>
               `;
               card.classList.add("correct-flash");
               Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, item.emoji);
