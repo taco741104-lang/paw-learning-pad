@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🔢 小礫挖骨頭 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .num-card {
+      min-height: 150px;
+      border-color: #fde047;
+      background: linear-gradient(180deg, #fffef7, #fef9c3);
+    }
+    .num-digit {
+      font-size: 3.1rem;
+      font-weight: 900;
+      color: #b45309;
+      line-height: 1;
+    }
+    .num-en { font-size: 1.25rem; font-weight: 900; color: #1e3a8a; }
+    .num-dots { font-size: 1.15rem; letter-spacing: 2px; min-height: 26px; }
+
+    /* 小礫搬骨頭任務台 */
+    .dig-stage {
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+      border: 4px solid #eab308;
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .truck-tray {
+      width: 100%;
+      min-height: 110px;
+      background: #ffffff;
+      border: 4px dashed #f59e0b;
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 2.5rem;
+    }
+    .dig-big-btn {
+      width: 100%;
+      max-width: 360px;
+      min-height: 110px;
+      font-size: 1.5rem;
+      border-radius: 28px;
+    }
+    .bone-drop {
+      animation: popCelebrate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🔢 小礫挖骨頭</div>
+          </div>
+          <div class="top-right">
+            <div class="mission-stars" id="star-bar">
+              <span class="star-slot">⭐</span><span class="star-slot">⭐</span><span class="star-slot">⭐</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="control-strip">
+          <div class="segment-group">
+            <button class="seg-btn active" data-mode="explore">👀 數字點點看</button>
+            <button class="seg-btn" data-mode="dig">🚧 點數裝骨頭</button>
+            <button class="seg-btn" data-mode="quiz">⭐ 聽音找數字</button>
+          </div>
+          <div class="segment-group">
+            <button class="seg-btn active" data-stage="1">Stage 1 (1–5)</button>
+            <button class="seg-btn" data-stage="2">Stage 2 (6–10)</button>
+          </div>
+        </div>
+
+        <div class="prompt-banner">
+          <div id="prompt-pup"></div>
+          <p id="prompt-msg" class="prompt-text">點選數字卡片，跟著小礫一起數數看！</p>
+          <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+        </div>
+
+        <div id="stage-area" style="flex:1; display:flex; flex-direction:column;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../data/curriculum.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      let mode = "explore";
+      let stage = 1;
+      let starsInRound = 0;
+      let targetNum = null;
+      let currentCount = 0;
+      let lockClick = false;
+
+      const area = document.getElementById("stage-area");
+      const promptMsg = document.getElementById("prompt-msg");
+      const promptPup = document.getElementById("prompt-pup");
+      const replayBtn = document.getElementById("replay-btn");
+
+      function getPool() {
+        return Curriculum.NUMBERS.filter((n) => (stage === 1 ? n.stage === 1 : true));
+      }
+
+      function updateStarsUI() {
+        document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
+          el.classList.toggle("lit", idx < starsInRound);
+        });
+      }
+
+      function renderExplore() {
+        replayBtn.style.display = "none";
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        promptPup.innerHTML = Badges.pupAvatarSvg("rubble", 64);
+        promptMsg.textContent = `${name}，點數字卡片就會唸給你聽喔！`;
+
+        const grid = document.createElement("div");
+        grid.className = "choice-grid";
+        getPool().forEach((n) => {
+          const card = document.createElement("button");
+          card.className = "big-card num-card";
+          const icons = n.emoji.repeat(Math.min(n.value, 5)) + (n.value > 5 ? "<br>" + n.emoji.repeat(n.value - 5) : "");
+          card.innerHTML = `
+            <div class="num-digit">${n.value}</div>
+            <div class="num-en">${n.en} (${n.zh})</div>
+            <div class="num-dots">${icons}</div>
+          `;
+          card.onclick = (e) => {
+            Sfx.unlock();
+            Sfx.pop();
+            card.classList.remove("correct-flash");
+            void card.offsetWidth;
+            card.classList.add("correct-flash");
+            Badges.spawnTapSparks(e.clientX || 180, e.clientY || 240, "🦴");
+            promptMsg.textContent = `${n.value} · ${n.en}！（${n.zh}）`;
+            Speech.speakWord(n.en, n.zh, state.bilingual);
+          };
+          grid.appendChild(card);
+        });
+        area.innerHTML = "";
+        area.appendChild(grid);
+      }
+
+      function renderDigMission() {
+        lockClick = false;
+        replayBtn.style.display = "inline-flex";
+        const pool = getPool();
+        targetNum = pool[Math.floor(Math.random() * pool.length)];
+        currentCount = 0;
+
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        promptPup.innerHTML = Badges.pupAvatarSvg("rubble", 64);
+        promptMsg.textContent = `幫小礫裝 ${targetNum.value} 根骨頭進工程車！（${targetNum.en}）`;
+
+        area.innerHTML = `
+          <div class="dig-stage">
+            <div style="font-size:1.35rem; font-weight:900; color:#92400e;">
+              🎯 目標：<span style="font-size:2.4rem; color:#1d4ed8;">${targetNum.value}</span> 根骨頭
+              （目前已裝 <span id="dig-now" style="font-size:2rem; color:#15803d;">0</span> 根）
+            </div>
+            <div id="truck-tray" class="truck-tray">
+              <span style="font-size:1.15rem; color:#94a3b8; font-weight:800;">點下面的大按鈕放進骨頭！</span>
+            </div>
+            <button id="dig-btn" class="toy-btn btn-yellow dig-big-btn">
+              🦴 點我放進 1 根骨頭！
+            </button>
+          </div>
+        `;
+
+        const tray = document.getElementById("truck-tray");
+        const nowEl = document.getElementById("dig-now");
+        const digBtn = document.getElementById("dig-btn");
+
+        const speakTarget = () => {
+          Speech.speakSequence([
+            { text: `Count to ${targetNum.en}!`, lang: "en-US", rate: 0.85 },
+            ...(state.bilingual ? [{ text: `${name}，幫小礫數 ${targetNum.zh} 根骨頭吧！`, lang: "zh-TW", rate: 0.94 }] : [])
+          ]);
+        };
+        replayBtn.onclick = () => { Sfx.unlock(); speakTarget(); };
+        speakTarget();
+
+        digBtn.onclick = (e) => {
+          if (lockClick) return;
+          Sfx.unlock();
+          Sfx.pop();
+          currentCount += 1;
+          nowEl.textContent = currentCount;
+          if (currentCount === 1) tray.innerHTML = "";
+          const bone = document.createElement("span");
+          bone.className = "bone-drop";
+          bone.textContent = "🦴";
+          tray.appendChild(bone);
+          Badges.spawnTapSparks(e.clientX || 200, e.clientY || 380, "⭐");
+
+          const numObj = Curriculum.NUMBERS.find((x) => x.value === currentCount);
+          if (currentCount < targetNum.value) {
+            if (numObj) Speech.speakWord(numObj.en, "", false);
+          } else {
+            lockClick = true;
+            starsInRound += 1;
+            Rewards.addStar(1);
+            updateStarsUI();
+            Sfx.success();
+            if (starsInRound >= 3) {
+              Rewards.addBone(1);
+              setTimeout(() => {
+                Rewards.showCelebration({
+                  onReplay: () => {
+                    starsInRound = 0;
+                    updateStarsUI();
+                    renderDigMission();
+                  }
+                });
+              }, 700);
+            } else {
+              Speech.speakPraise(state, `${targetNum.en}!`);
+              setTimeout(renderDigMission, 1600);
+            }
+          }
+        };
+      }
+
+      function renderQuiz() {
+        lockClick = false;
+        replayBtn.style.display = "inline-flex";
+        const pool = [...getPool()].sort(() => Math.random() - 0.5).slice(0, stage === 1 ? 2 : 3);
+        targetNum = pool[Math.floor(Math.random() * pool.length)];
+
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        promptPup.innerHTML = Badges.pupAvatarSvg("rubble", 64);
+        promptMsg.textContent = `${name}，哪一個是數字 ${targetNum.en}（${targetNum.zh}）？`;
+
+        const speakTarget = () => {
+          Speech.speakSequence([
+            { text: `Find number ${targetNum.en}!`, lang: "en-US", rate: 0.84 },
+            ...(state.bilingual ? [{ text: `請找找看數字 ${targetNum.zh}！`, lang: "zh-TW", rate: 0.94 }] : [])
+          ]);
+        };
+        replayBtn.onclick = () => { Sfx.unlock(); speakTarget(); };
+
+        const grid = document.createElement("div");
+        grid.className = pool.length === 2 ? "choice-grid two-col" : "choice-grid three-col";
+        pool.forEach((n) => {
+          const card = document.createElement("button");
+          card.className = "big-card num-card";
+          card.innerHTML = `
+            <div class="num-digit" style="font-size:3.8rem;">${n.value}</div>
+            <div class="num-dots">${"🦴".repeat(Math.min(n.value, 5))}</div>
+          `;
+          card.onclick = (e) => {
+            if (lockClick) return;
+            Sfx.unlock();
+            if (n.value === targetNum.value) {
+              lockClick = true;
+              Sfx.success();
+              card.classList.add("correct-flash");
+              Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, "⭐");
+              starsInRound += 1;
+              Rewards.addStar(1);
+              updateStarsUI();
+              if (starsInRound >= 3) {
+                Rewards.addBone(1);
+                setTimeout(() => {
+                  Rewards.showCelebration({
+                    onReplay: () => {
+                      starsInRound = 0;
+                      updateStarsUI();
+                      renderQuiz();
+                    }
+                  });
+                }, 650);
+              } else {
+                Speech.speakPraise(state, `${n.en}!`);
+                setTimeout(renderQuiz, 1500);
+              }
+            } else {
+              Sfx.gentleTry();
+              card.classList.remove("gentle-shake");
+              void card.offsetWidth;
+              card.classList.add("gentle-shake");
+              Speech.speakSequence([{ text: `這是 ${n.zh}，再找找看 ${targetNum.zh} 喔！`, lang: "zh-TW", rate: 0.94 }]);
+            }
+          };
+          grid.appendChild(card);
+        });
+        area.innerHTML = "";
+        area.appendChild(grid);
+        speakTarget();
+      }
+
+      function refreshView() {
+        if (mode === "explore") renderExplore();
+        else if (mode === "dig") renderDigMission();
+        else renderQuiz();
+      }
+
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          starsInRound = 0;
+          updateStarsUI();
+          refreshView();
+        };
+      });
+
+      document.querySelectorAll("[data-stage]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          document.querySelectorAll("[data-stage]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          stage = Number(btn.dataset.stage);
+          refreshView();
+        };
+      });
+
+      updateStarsUI();
+      refreshView();
+    });
+  </script>
+</body>
+</html>

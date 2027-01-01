@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>汪汪隊任務學習平板 | Pup Learning Pad</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="stylesheet" href="shared/pad-theme.css" />
+  <style>
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 4px solid #93c5fd;
+      border-radius: 28px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 7px 0 #bfdbfe;
+    }
+
+    .mascot-btn {
+      background: #fef9c3;
+      border: 4px solid #facc15;
+      border-radius: 26px;
+      padding: 8px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #eab308;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+      flex-shrink: 0;
+    }
+    .mascot-btn:active { transform: scale(0.92) translateY(4px); }
+
+    .hero-bubble {
+      flex: 1;
+      text-align: left;
+    }
+    .hero-title {
+      margin: 0 0 4px;
+      font-size: clamp(1.25rem, 3.2vw, 1.75rem);
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 560px) {
+      .mission-grid { gap: 12px; }
+      .hero-card { flex-direction: column; text-align: center; }
+      .hero-bubble { text-align: center; }
+    }
+
+    .mission-tile {
+      min-height: 158px;
+      padding: 18px 14px;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .mission-tile .tile-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
+    }
+
+    .mission-tile .tile-title {
+      font-size: clamp(1.18rem, 2.8vw, 1.45rem);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .mission-tile .tile-sub {
+      font-size: 0.92rem;
+      font-weight: 800;
+      opacity: 0.92;
+      background: rgba(255, 255, 255, 0.24);
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .story-banner {
+      min-height: 112px;
+      padding: 16px 20px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-decoration: none;
+      flex-wrap: wrap;
+    }
+
+    .story-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .story-badges-row {
+      display: flex;
+      gap: 6px;
+      font-size: 1.4rem;
+      background: rgba(255, 255, 255, 0.26);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .pup-picker {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .pup-pick-btn {
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .pup-pick-btn.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 4px 0 #3b82f6;
+      transform: translateY(-2px);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 3px solid #93c5fd;
+      border-radius: 18px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: inherit;
+      text-align: center;
+      outline: none;
+      color: #1e3a8a;
+    }
+    .field-input:focus {
+      border-color: #2563eb;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 2px dashed #e2e8f0;
+      text-align: left;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <!-- 頂部狀態列 -->
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="child-pill-btn" class="pill-badge child-pill" title="點我看狗狗打招呼">
+              <span id="child-pill-icon">🐾</span>
+              <span id="child-pill-name">小隊長</span>
+            </button>
+          </div>
+          <div class="top-right">
+            <div class="pill-badge gold" aria-label="收集到的金骨頭與星星">
+              <span>🦴 <strong id="bone-count">0</strong></span>
+              <span>⭐ <strong id="star-count">0</strong></span>
+            </div>
+            <button id="sound-toggle-btn" class="toy-btn small-icon" aria-label="聲音開關">🔊</button>
+            <button id="parent-btn" class="toy-btn small-icon hold-home-btn" title="長按開啟家長設定">
+              <span class="hold-progress"></span>
+              <span>⚙️ 家長</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 主角歡迎互動區 -->
+        <section class="hero-card">
+          <button id="mascot-greet-btn" class="mascot-btn floaty" aria-label="點選狗狗打招呼">
+            <div id="mascot-avatar"></div>
+          </button>
+          <div class="hero-bubble">
+            <h1 id="hero-greeting" class="hero-title">嗨！小隊長，準備出動囉！</h1>
+            <p id="hero-subtext" class="hero-sub">點點小狗狗會汪汪叫，選一個徽章開始玩任務吧！</p>
+          </div>
+        </section>
+
+        <!-- 4 大學習任務大廳 -->
+        <section class="mission-grid" aria-label="學習任務選單">
+          <a href="games/colors.html" class="toy-btn btn-blue mission-tile">
+            <span class="tile-badge" id="badge-colors"></span>
+            <span class="tile-title">🎨 顏色救援隊</span>
+            <span class="tile-sub">Colors · 狗狗代表色</span>
+          </a>
+
+          <a href="games/numbers.html" class="toy-btn btn-yellow mission-tile">
+            <span class="tile-badge" id="badge-numbers"></span>
+            <span class="tile-title">🔢 小礫挖骨頭</span>
+            <span class="tile-sub">Numbers · 1–10 點數</span>
+          </a>
+
+          <a href="games/letters.html" class="toy-btn btn-pink mission-tile">
+            <span class="tile-badge" id="badge-letters"></span>
+            <span class="tile-title">🔤 天天氣球大搜查</span>
+            <span class="tile-sub">Letters · A–Z 認識</span>
+          </a>
+
+          <a href="games/words.html" class="toy-btn btn-green mission-tile">
+            <span class="tile-badge" id="badge-words"></span>
+            <span class="tile-title">🐾 動物與生活寶庫</span>
+            <span class="tile-sub">水果 · 動物 · 生活物品</span>
+          </a>
+        </section>
+
+        <!-- 專屬安全故事屋橫幅 -->
+        <a href="games/stories.html" class="toy-btn btn-purple story-banner">
+          <div class="story-left">
+            <span style="font-size: 2.8rem;">📖</span>
+            <div>
+              <div style="font-size: 1.35rem; font-weight: 900;">汪汪隊安全故事屋</div>
+              <div id="story-banner-sub" style="font-size: 0.96rem; font-weight: 700; opacity: 0.95;">
+                以你為主角！每次隨機變換的安全互動繪本
+              </div>
+            </div>
+          </div>
+          <div class="story-badges-row" id="story-badges-preview" title="已收集的安全故事徽章">
+            <span>🚗</span><span>🪥</span><span>🚦</span><span>🛡️</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 首次進入 / 姓名設定彈窗 -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="border-color: #60a5fa;">
+      <div id="setup-pup-preview"></div>
+      <h2 class="modal-title">歡迎來到任務平板！🐾</h2>
+      <p class="modal-desc" style="margin-bottom: 12px;">
+        填入小朋友的姓名，之後答對時狗狗都會直接喊名字稱讚喔！
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <input id="input-child-name" class="field-input" type="text" maxlength="12" placeholder="輸入小朋友名字（例如：樂樂）" />
+        <input id="input-en-name" class="field-input" type="text" maxlength="16" placeholder="英文小名（選填，例如：Joanna）" style="font-size: 1rem;" />
+      </div>
+
+      <p style="margin: 14px 0 4px; font-weight: 900; color: #1e3a8a;">選擇最喜歡的小隊長：</p>
+      <div id="setup-pup-picker" class="pup-picker"></div>
+
+      <div id="parent-extra-settings" style="display:none; margin-bottom: 14px;">
+        <div class="setting-row">
+          <span>🗣️ 英文單字後加唸中文</span>
+          <input id="toggle-bilingual" type="checkbox" style="width:22px; height:22px;" />
+        </div>
+        <div class="setting-row">
+          <span>🏠 遊戲內「回大廳」免長按</span>
+          <input id="toggle-quickback" type="checkbox" style="width:22px; height:22px;" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button id="save-setup-btn" class="toy-btn btn-green" style="padding: 14px 28px; font-size: 1.2rem; width: 100%;">
+          🚀 儲存並開始出任務！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="shared/badges.js"></script>
+  <script defer src="shared/sfx.js"></script>
+  <script defer src="shared/speech.js"></script>
+  <script defer src="shared/rewards.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards } = window.PupPad;
+
+      // 繪製 4 大任務徽章圖騰
+      document.getElementById("badge-colors").innerHTML = Badges.badgeSvg("chase", 70);
+      document.getElementById("badge-numbers").innerHTML = Badges.badgeSvg("rubble", 70);
+      document.getElementById("badge-letters").innerHTML = Badges.badgeSvg("skye", 70);
+      document.getElementById("badge-words").innerHTML = Badges.badgeSvg("rocky", 70);
+
+      // 註冊 Service Worker (僅在 http/https 下啟用，file:// 開啟時自動跳過不報錯)
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      const setupModal = document.getElementById("setup-modal");
+      const nameInput = document.getElementById("input-child-name");
+      const enNameInput = document.getElementById("input-en-name");
+      const pupPicker = document.getElementById("setup-pup-picker");
+      const extraSettings = document.getElementById("parent-extra-settings");
+      const toggleBilingual = document.getElementById("toggle-bilingual");
+      const toggleQuickBack = document.getElementById("toggle-quickback");
+      const soundBtn = document.getElementById("sound-toggle-btn");
+
+      let selectedPup = Rewards.getState().favoritePup;
+
+      function renderPupPicker() {
+        pupPicker.innerHTML = "";
+        Object.values(Badges.PUPS).forEach((pup) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pup-pick-btn" + (pup.id === selectedPup ? " selected" : "");
+          btn.innerHTML = `${Badges.pupAvatarSvg(pup.id, 48)}<span>${pup.nameZh}</span>`;
+          btn.onclick = () => {
+            Sfx.unlock();
+            Sfx.pop();
+            selectedPup = pup.id;
+            renderPupPicker();
+            document.getElementById("setup-pup-preview").innerHTML = Badges.pupAvatarSvg(selectedPup, 86);
+          };
+          pupPicker.appendChild(btn);
+        });
+        document.getElementById("setup-pup-preview").innerHTML = Badges.pupAvatarSvg(selectedPup, 86);
+      }
+
+      function renderHome() {
+        const s = Rewards.getState();
+        const displayName = Rewards.getDisplayName(s);
+        const pup = Badges.PUPS[s.favoritePup] || Badges.PUPS.chase;
+
+        Sfx.setMuted(s.soundMuted);
+        soundBtn.textContent = s.soundMuted ? "🔇" : "🔊";
+
+        document.getElementById("child-pill-name").textContent = `${displayName}小隊長`;
+        document.getElementById("bone-count").textContent = s.bones;
+        document.getElementById("star-count").textContent = s.stars;
+        document.getElementById("mascot-avatar").innerHTML = Badges.pupAvatarSvg(pup.id, 88);
+        document.getElementById("hero-greeting").textContent = `嗨！${displayName}，今天要幫誰出任務？`;
+        document.getElementById("hero-subtext").textContent = `${pup.nameZh}：${pup.catchphraseZh} 點選下面圖卡開始玩！`;
+        document.getElementById("story-banner-sub").textContent = `以 ${displayName} 為主角！坐車・刷牙・馬路・防陌生人`;
+
+        const themeIcons = [
+          { id: "seatbelt", icon: "🚗" },
+          { id: "brushing", icon: "🪥" },
+          { id: "road", icon: "🚦" },
+          { id: "stranger", icon: "🛡️" }
+        ];
+        document.getElementById("story-badges-preview").innerHTML = themeIcons
+          .map((t) => {
+            const got = s.storyBadges.includes(t.id);
+            return `<span style="opacity:${got ? 1 : 0.45}; filter:${got ? "none" : "grayscale(0.7)"};" title="${got ? "已獲得徽章" : "尚未解鎖"}">${t.icon}</span>`;
+          })
+          .join("");
+      }
+
+      function openSetup(isParentMode = false) {
+        const s = Rewards.getState();
+        nameInput.value = s.name || "";
+        enNameInput.value = s.enName || "";
+        selectedPup = s.favoritePup || "chase";
+        toggleBilingual.checked = !!s.bilingual;
+        toggleQuickBack.checked = !!s.quickBack;
+        extraSettings.style.display = isParentMode ? "block" : "none";
+        renderPupPicker();
+        setupModal.classList.remove("hidden");
+      }
+
+      document.getElementById("save-setup-btn").onclick = () => {
+        Sfx.unlock();
+        Sfx.success();
+        const saved = Rewards.saveState({
+          name: nameInput.value.trim(),
+          enName: enNameInput.value.trim(),
+          favoritePup: selectedPup,
+          bilingual: toggleBilingual.checked,
+          quickBack: toggleQuickBack.checked,
+          onboarded: true
+        });
+        setupModal.classList.add("hidden");
+        renderHome();
+        const pup = Badges.PUPS[saved.favoritePup] || Badges.PUPS.chase;
+        const displayName = Rewards.getDisplayName(saved);
+        Speech.speakSequence([
+          { text: `嗨，${displayName}！我是${pup.nameZh}，我們一起出動吧！`, lang: "zh-TW", rate: 0.94, pitch: 1.1 }
+        ]);
+      };
+
+      // 點擊狗狗頭像或姓名膠囊：解鎖音效＋打招呼
+      function greetChild(e) {
+        Sfx.unlock();
+        Sfx.bark();
+        if (e && e.clientX) Badges.spawnTapSparks(e.clientX, e.clientY, "🐾");
+        const s = Rewards.getState();
+        const pup = Badges.PUPS[s.favoritePup] || Badges.PUPS.chase;
+        const displayName = Rewards.getDisplayName(s);
+        Speech.speakSequence([
+          { text: pup.catchphraseEn, lang: "en-US", rate: 0.9 },
+          { text: `${displayName}加油！準備好就選一個任務吧！`, lang: "zh-TW", rate: 0.94, pitch: 1.1 }
+        ]);
+      }
+
+      document.getElementById("mascot-greet-btn").onclick = greetChild;
+      document.getElementById("child-pill-btn").onclick = greetChild;
+
+      // 聲音開關
+      soundBtn.onclick = () => {
+        const s = Rewards.getState();
+        const nextMuted = !s.soundMuted;
+        Rewards.saveState({ soundMuted: nextMuted });
+        Sfx.setMuted(nextMuted);
+        if (nextMuted) Speech.stopAll();
+        else { Sfx.unlock(); Sfx.pop(); }
+        renderHome();
+      };
+
+      // 家長設定按鈕（長按 0.7 秒開啟，避免幼兒誤觸；若為電腦也可快速點擊兩下開啟）
+      const parentBtn = document.getElementById("parent-btn");
+      const holdBar = parentBtn.querySelector(".hold-progress");
+      let pTimer = null;
+      let pInterval = null;
+      let lastTap = 0;
+
+      function clearParentHold() {
+        if (pTimer) clearTimeout(pTimer);
+        if (pInterval) clearInterval(pInterval);
+        pTimer = null;
+        pInterval = null;
+        holdBar.style.width = "0%";
+      }
+
+      parentBtn.addEventListener("pointerdown", () => {
+        const now = Date.now();
+        if (now - lastTap < 350) {
+          clearParentHold();
+          openSetup(true);
+          return;
+        }
+        lastTap = now;
+        const start = now;
+        pInterval = setInterval(() => {
+          holdBar.style.width = Math.min(100, ((Date.now() - start) / 700) * 100) + "%";
+        }, 30);
+        pTimer = setTimeout(() => {
+          clearParentHold();
+          openSetup(true);
+        }, 700);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => parentBtn.addEventListener(ev, clearParentHold));
+
+      // 進入任務按鈕先解鎖 AudioContext
+      document.querySelectorAll(".mission-tile, .story-banner").forEach((el) => {
+        el.addEventListener("click", () => {
+          Sfx.unlock();
+          Sfx.pop();
+        });
+      });
+
+      renderHome();
+      if (!Rewards.getState().onboarded) {
+        openSetup(false);
+      }
+    });
+  </script>
+</body>
+</html>

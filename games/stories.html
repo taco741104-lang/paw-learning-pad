@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>📖 汪汪隊安全故事屋 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .story-stage {
+      background: linear-gradient(180deg, #fffdf9 0%, #f5f3ff 100%);
+      border: 4px solid #c4b5fd;
+      border-radius: 28px;
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 0 #ddd6fe;
+    }
+
+    .story-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .story-illustration {
+      font-size: clamp(3.6rem, 9vw, 5.2rem);
+      text-align: center;
+      line-height: 1.15;
+      padding: 10px 0;
+    }
+
+    .story-body {
+      background: #ffffff;
+      border: 3px solid #e9d5ff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      font-size: clamp(1.18rem, 2.8vw, 1.45rem);
+      font-weight: 800;
+      line-height: 1.65;
+      color: #1e293b;
+      text-align: center;
+    }
+
+    .hero-name-highlight {
+      color: #2563eb;
+      background: #dbeafe;
+      padding: 1px 8px;
+      border-radius: 10px;
+    }
+
+    .story-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 580px) {
+      .story-choice-grid { grid-template-columns: 1fr; }
+    }
+
+    .story-choice-card {
+      min-height: 135px;
+      padding: 16px;
+      border-radius: 24px;
+      border: 4px solid #cbd5e1;
+      background: #ffffff;
+      box-shadow: 0 6px 0 #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #0f172a;
+      transition: transform 0.14s ease;
+    }
+    .story-choice-card:active {
+      transform: translateY(4px) scale(0.97);
+    }
+    .story-choice-card.safe-hit {
+      background: #f0fdf4;
+      border-color: #22c55e;
+      box-shadow: 0 6px 0 #16a34a;
+      color: #166534;
+    }
+    .story-choice-card.unsafe-hit {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      animation: gentleShake 0.4s ease;
+    }
+
+    .feedback-box {
+      background: #fef9c3;
+      border: 3px solid #facc15;
+      border-radius: 20px;
+      padding: 14px 16px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #713f12;
+      text-align: center;
+    }
+
+    .chant-box {
+      background: linear-gradient(135deg, #ede9fe, #fce7f3);
+      border: 3px dashed #a855f7;
+      border-radius: 22px;
+      padding: 14px 18px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #581c87;
+      text-align: center;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">📖 安全故事屋</div>
+          </div>
+          <div class="top-right">
+            <button id="read-again-btn" class="toy-btn small-icon">🔊 重聽這頁</button>
+          </div>
+        </header>
+
+        <div class="control-strip">
+          <div class="segment-group" id="theme-tabs">
+            <button class="seg-btn active" data-theme="random">🎲 隨機換一篇</button>
+            <button class="seg-btn" data-theme="seatbelt">🚗 坐車安全</button>
+            <button class="seg-btn" data-theme="brushing">🪥 刷牙打怪獸</button>
+            <button class="seg-btn" data-theme="road">🚦 馬路不亂跑</button>
+            <button class="seg-btn" data-theme="stranger">🛡️ 防陌生人</button>
+          </div>
+        </div>
+
+        <section id="story-stage" class="story-stage"></section>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../data/stories.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards, Stories } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      let activeTheme = "random";
+      let currentStory = null;
+      let page = 1; // 1 = 引入, 2 = 安全抉擇互動, 3 = 結局與安全口訣
+      let solvedPage2 = false;
+      const recentIds = [];
+
+      const stage = document.getElementById("story-stage");
+
+      function formatNameHighlight(text, childName) {
+        if (!childName) return text;
+        return text.replaceAll(childName, `<span class="hero-name-highlight">${childName}</span>`);
+      }
+
+      function startNewStory(themeKey = activeTheme) {
+        const state = Rewards.getState();
+        const childName = Rewards.getDisplayName(state);
+        const themeArg = themeKey === "random" ? null : themeKey;
+        currentStory = Stories.generateStory(themeArg, childName, recentIds);
+        recentIds.unshift(currentStory.scenarioId);
+        if (recentIds.length > 5) recentIds.pop();
+        page = 1;
+        solvedPage2 = false;
+        renderPage();
+      }
+
+      function speakCurrentPage() {
+        if (!currentStory) return;
+        if (page === 1) {
+          Speech.speakStory(currentStory.scene1Text);
+        } else if (page === 2) {
+          Speech.speakStory(currentStory.questionText);
+        } else {
+          Speech.speakStory(`${currentStory.scene3Text} 大家一起唸安全口訣：${currentStory.chant}`);
+        }
+      }
+
+      function renderPage() {
+        const st = currentStory;
+        const headerHtml = `
+          <div class="story-header-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${Badges.pupAvatarSvg(st.pup.id, 62)}
+              <div>
+                <div style="font-weight:900; font-size:1.15rem; color:#4c1d95;">
+                  ${st.theme.icon} ${st.theme.title}
+                </div>
+                <div style="font-weight:800; font-size:0.92rem; color:#64748b;">
+                  主角：${st.childName} · 夥伴：${st.pup.nameZh}
+                </div>
+              </div>
+            </div>
+            <div class="pill-badge">第 ${page} / 3 頁</div>
+          </div>
+        `;
+
+        if (page === 1) {
+          stage.innerHTML = `
+            ${headerHtml}
+            <div class="story-illustration floaty">${st.scene1Emoji}</div>
+            <div class="story-body">${formatNameHighlight(st.scene1Text, st.childName)}</div>
+            <div style="display:flex; justify-content:center;">
+              <button id="next-page-btn" class="toy-btn btn-purple" style="padding:16px 36px; font-size:1.25rem;">
+                👉 接下來會發生什麼事？
+              </button>
+            </div>
+          `;
+          document.getElementById("next-page-btn").onclick = () => {
+            Sfx.unlock(); Sfx.pop();
+            page = 2;
+            renderPage();
+          };
+          speakCurrentPage();
+          return;
+        }
+
+        if (page === 2) {
+          stage.innerHTML = `
+            ${headerHtml}
+            <div class="story-body" style="border-color:#93c5fd; background:#eff6ff;">
+              ❓ ${formatNameHighlight(st.questionText, st.childName)}
+            </div>
+            <div class="story-choice-grid" id="choice-wrap"></div>
+            <div id="choice-feedback" class="feedback-box" style="display:none;"></div>
+            <div id="next-wrap" style="display:none; justify-content:center;">
+              <button id="to-ending-btn" class="toy-btn btn-green" style="padding:15px 34px; font-size:1.25rem;">
+                🎉 看任務大結局！
+              </button>
+            </div>
+          `;
+
+          const wrap = document.getElementById("choice-wrap");
+          const fb = document.getElementById("choice-feedback");
+          const nextWrap = document.getElementById("next-wrap");
+
+          st.choices.forEach((ch) => {
+            const btn = document.createElement("button");
+            btn.className = "story-choice-card";
+            btn.innerHTML = `
+              <span style="font-size:3rem;">${ch.emoji}</span>
+              <span>${ch.label}</span>
+            `;
+            btn.onclick = (e) => {
+              Sfx.unlock();
+              fb.style.display = "block";
+              fb.innerHTML = formatNameHighlight(ch.reply, st.childName);
+              if (ch.isSafe) {
+                Sfx.success();
+                btn.classList.add("safe-hit");
+                Badges.spawnTapSparks(e.clientX || 200, e.clientY || 300, "🌟");
+                solvedPage2 = true;
+                nextWrap.style.display = "flex";
+                Speech.speakStory(ch.reply);
+              } else {
+                Sfx.gentleTry();
+                btn.classList.remove("unsafe-hit");
+                void btn.offsetWidth;
+                btn.classList.add("unsafe-hit");
+                Speech.speakStory(ch.reply);
+              }
+            };
+            wrap.appendChild(btn);
+          });
+
+          document.getElementById("to-ending-btn").onclick = () => {
+            Sfx.unlock();
+            page = 3;
+            Rewards.unlockStoryBadge(st.theme.id);
+            renderPage();
+          };
+          speakCurrentPage();
+          return;
+        }
+
+        // 第 3 頁：快樂結局 + 安全小口訣 + 徽章獎勵
+        Sfx.fanfare();
+        Badges.burstConfetti(34);
+        stage.innerHTML = `
+          ${headerHtml}
+          <div class="story-illustration floaty">${st.scene3Emoji}</div>
+          <div class="story-body">${formatNameHighlight(st.scene3Text, st.childName)}</div>
+          <div class="chant-box">
+            🎵 安全小口訣：${st.chant}
+          </div>
+          <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button id="another-story-btn" class="toy-btn btn-purple" style="padding:14px 26px; font-size:1.15rem;">
+              🎲 再變一個新故事！
+            </button>
+            <button id="story-done-home" class="toy-btn btn-blue" style="padding:14px 26px; font-size:1.15rem;">
+              🏠 回任務平板
+            </button>
+          </div>
+        `;
+        document.getElementById("another-story-btn").onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          startNewStory(activeTheme);
+        };
+        document.getElementById("story-done-home").onclick = () => {
+          Speech.stopAll();
+          location.href = "../index.html";
+        };
+        speakCurrentPage();
+      }
+
+      document.getElementById("read-again-btn").onclick = () => {
+        Sfx.unlock();
+        Sfx.pop();
+        speakCurrentPage();
+      };
+
+      document.querySelectorAll("[data-theme]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock();
+          Sfx.pop();
+          document.querySelectorAll("[data-theme]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTheme = btn.dataset.theme;
+          startNewStory(activeTheme);
+        };
+      });
+
+      startNewStory("random");
+    });
+  </script>
+</body>
+</html>

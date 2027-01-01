@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🐾 動物與生活寶庫 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .word-card {
+      min-height: 168px;
+      border-color: #86efac;
+      background: linear-gradient(180deg, #ffffff, #f0fdf4);
+    }
+    .word-emoji {
+      font-size: 4rem;
+      line-height: 1.05;
+    }
+    .word-en {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+    .word-zh {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #475569;
+    }
+    .peek-cover {
+      background: linear-gradient(180deg, #dcfce7, #bbf7d0);
+      border-color: #22c55e;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🐾 動物與生活寶庫</div>
+          </div>
+          <div class="top-right">
+            <div class="mission-stars" id="star-bar">
+              <span class="star-slot">⭐</span><span class="star-slot">⭐</span><span class="star-slot">⭐</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="control-strip">
+          <div class="segment-group">
+            <button class="seg-btn active" data-mode="peek">🎁 躲貓貓探索</button>
+            <button class="seg-btn" data-mode="quest">⭐ 聽音找圖卡</button>
+          </div>
+          <div class="segment-group">
+            <button class="seg-btn active" data-cat="fruits">🍓 水果</button>
+            <button class="seg-btn" data-cat="animals">🦁 動物</button>
+            <button class="seg-btn" data-cat="items">🚗 生活物品</button>
+          </div>
+        </div>
+
+        <div class="prompt-banner">
+          <div id="prompt-pup"></div>
+          <p id="prompt-msg" class="prompt-text">點點禮物盒，看看躲著誰！</p>
+          <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+        </div>
+
+        <div id="cards-grid" class="choice-grid three-col"></div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../data/curriculum.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      let mode = "peek";
+      let category = "fruits";
+      let starsInRound = 0;
+      let targetItem = null;
+      let lockClick = false;
+      const revealed = new Set();
+
+      const grid = document.getElementById("cards-grid");
+      const promptMsg = document.getElementById("prompt-msg");
+      const promptPup = document.getElementById("prompt-pup");
+      const replayBtn = document.getElementById("replay-btn");
+
+      function updateStarsUI() {
+        document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
+          el.classList.toggle("lit", idx < starsInRound);
+        });
+      }
+
+      function renderPeek() {
+        replayBtn.style.display = "none";
+        grid.className = "choice-grid three-col";
+        const cat = Curriculum.WORDS[category];
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+
+        promptPup.innerHTML = Badges.pupAvatarSvg("rocky", 64);
+        promptMsg.textContent = `${name}，點開盒子認識「${cat.titleZh.replace(/.*?\s/, "")}」！`;
+
+        grid.innerHTML = "";
+        cat.items.forEach((item) => {
+          const isOpen = revealed.has(item.id);
+          const card = document.createElement("button");
+          card.className = "big-card word-card" + (isOpen ? "" : " peek-cover");
+          if (isOpen) {
+            card.innerHTML = `
+              <div class="word-emoji">${item.emoji}</div>
+              <div class="word-en">${item.en}</div>
+              <div class="word-zh">${item.zh}</div>
+            `;
+          } else {
+            card.innerHTML = `
+              <div class="word-emoji floaty">🎁</div>
+              <div class="word-en" style="font-size:1.15rem; color:#15803d;">點我打開！</div>
+            `;
+          }
+          card.onclick = (e) => {
+            Sfx.unlock();
+            Sfx.pop();
+            if (!revealed.has(item.id)) {
+              revealed.add(item.id);
+              renderPeek();
+            }
+            Badges.spawnTapSparks(e.clientX || 180, e.clientY || 240, item.emoji);
+            const soundTip = item.soundZh ? `（${item.soundZh}）` : "";
+            promptMsg.textContent = `${item.emoji} ${item.en}！${item.zh} ${soundTip}`;
+            const segs = [{ text: item.en, lang: "en-US", rate: 0.82 }];
+            if (item.soundEn) segs.push({ text: item.soundEn, lang: "en-US", rate: 0.92, pitch: 1.18 });
+            if (state.bilingual) segs.push({ text: item.zh, lang: "zh-TW", rate: 0.94 });
+            Speech.speakSequence(segs);
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      function renderQuest() {
+        lockClick = false;
+        replayBtn.style.display = "inline-flex";
+        const cat = Curriculum.WORDS[category];
+        const optionCount = category === "fruits" ? 2 : 3;
+        grid.className = optionCount === 2 ? "choice-grid two-col" : "choice-grid three-col";
+
+        const pool = [...cat.items].sort(() => Math.random() - 0.5).slice(0, optionCount);
+        targetItem = pool[Math.floor(Math.random() * pool.length)];
+
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        promptPup.innerHTML = Badges.pupAvatarSvg("marshall", 64);
+        promptMsg.textContent = `${name}，請找出 ${targetItem.en}（${targetItem.zh}）！`;
+
+        const speakTarget = () => {
+          const segs = [{ text: `Where is the ${targetItem.en}?`, lang: "en-US", rate: 0.84 }];
+          if (targetItem.soundEn && category === "animals") {
+            segs.push({ text: targetItem.soundEn, lang: "en-US", rate: 0.94, pitch: 1.15 });
+          }
+          if (state.bilingual) {
+            segs.push({ text: `${name}，哪一個是 ${targetItem.zh}？`, lang: "zh-TW", rate: 0.94 });
+          }
+          Speech.speakSequence(segs);
+        };
+        replayBtn.onclick = () => { Sfx.unlock(); speakTarget(); };
+
+        grid.innerHTML = "";
+        pool.forEach((item) => {
+          const card = document.createElement("button");
+          card.className = "big-card word-card";
+          card.innerHTML = `
+            <div class="word-emoji" style="font-size:4.4rem;">${item.emoji}</div>
+            <div class="word-en">${item.en}</div>
+          `;
+          card.onclick = (e) => {
+            if (lockClick) return;
+            Sfx.unlock();
+            if (item.id === targetItem.id) {
+              lockClick = true;
+              Sfx.success();
+              card.classList.add("correct-flash");
+              Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, item.emoji);
+              starsInRound += 1;
+              Rewards.addStar(1);
+              updateStarsUI();
+              if (starsInRound >= 3) {
+                Rewards.addBone(1);
+                setTimeout(() => {
+                  Rewards.showCelebration({
+                    onReplay: () => {
+                      starsInRound = 0;
+                      updateStarsUI();
+                      renderQuest();
+                    }
+                  });
+                }, 700);
+              } else {
+                Speech.speakPraise(state, `${item.en}!`);
+                setTimeout(renderQuest, 1600);
+              }
+            } else {
+              Sfx.gentleTry();
+              card.classList.remove("gentle-shake");
+              void card.offsetWidth;
+              card.classList.add("gentle-shake");
+              Speech.speakSequence([{ text: `這是 ${item.zh}，再找找看 ${targetItem.zh} 喔！`, lang: "zh-TW", rate: 0.94 }]);
+            }
+          };
+          grid.appendChild(card);
+        });
+
+        speakTarget();
+      }
+
+      function refresh() {
+        if (mode === "peek") renderPeek();
+        else renderQuest();
+      }
+
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          starsInRound = 0;
+          updateStarsUI();
+          refresh();
+        };
+      });
+
+      document.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          document.querySelectorAll("[data-cat]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          category = btn.dataset.cat;
+          revealed.clear();
+          refresh();
+        };
+      });
+
+      updateStarsUI();
+      refresh();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🔤 天天氣球大搜查 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .balloon-card {
+      min-height: 165px;
+      border-radius: 50% 50% 44% 44% / 46% 46% 54% 54%;
+      color: #ffffff;
+      border: 5px solid #ffffff;
+      position: relative;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .balloon-letter {
+      font-size: 3.4rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .balloon-anchor {
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🔤 天天氣球大搜查</div>
+          </div>
+          <div class="top-right">
+            <div class="mission-stars" id="star-bar">
+              <span class="star-slot">⭐</span><span class="star-slot">⭐</span><span class="star-slot">⭐</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="control-strip">
+          <div class="segment-group">
+            <button class="seg-btn active" data-mode="explore">🎈 點氣球學字母</button>
+            <button class="seg-btn" data-mode="quest">⭐ 找字母任務</button>
+          </div>
+          <div class="segment-group" id="group-tabs"></div>
+        </div>
+
+        <div class="prompt-banner">
+          <div id="prompt-pup"></div>
+          <p id="prompt-msg" class="prompt-text">點破氣球，看看裡面躲著什麼動物或水果！</p>
+          <button id="replay-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+        </div>
+
+        <div id="cards-grid" class="choice-grid three-col"></div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../data/curriculum.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      let mode = "explore";
+      let groupIdx = 0;
+      let starsInRound = 0;
+      let targetItem = null;
+      let lockClick = false;
+
+      const grid = document.getElementById("cards-grid");
+      const promptMsg = document.getElementById("prompt-msg");
+      const promptPup = document.getElementById("prompt-pup");
+      const replayBtn = document.getElementById("replay-btn");
+      const groupTabs = document.getElementById("group-tabs");
+
+      function updateStarsUI() {
+        document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
+          el.classList.toggle("lit", idx < starsInRound);
+        });
+      }
+
+      function renderGroupTabs() {
+        groupTabs.innerHTML = "";
+        Curriculum.LETTER_GROUPS.forEach((g, idx) => {
+          const b = document.createElement("button");
+          b.className = "seg-btn" + (idx === groupIdx ? " active" : "");
+          b.textContent = g.label;
+          b.onclick = () => {
+            Sfx.unlock(); Sfx.pop();
+            groupIdx = idx;
+            renderGroupTabs();
+            refresh();
+          };
+          groupTabs.appendChild(b);
+        });
+      }
+
+      function renderExplore() {
+        replayBtn.style.display = "none";
+        grid.className = "choice-grid three-col";
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        const group = Curriculum.LETTER_GROUPS[groupIdx];
+
+        promptPup.innerHTML = Badges.pupAvatarSvg("skye", 64);
+        promptMsg.textContent = `${name}，點點看 ${group.label} 的氣球會飛出什麼喔！`;
+
+        grid.innerHTML = "";
+        group.items.forEach((item) => {
+          const card = document.createElement("button");
+          card.className = "big-card balloon-card floaty";
+          card.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${item.color})`;
+          card.innerHTML = `
+            <div class="balloon-letter">${item.letter}</div>
+            <div class="balloon-anchor">${item.emoji} ${item.anchorEn}</div>
+          `;
+          card.onclick = (e) => {
+            Sfx.unlock();
+            Sfx.pop();
+            card.classList.remove("correct-flash");
+            void card.offsetWidth;
+            card.classList.add("correct-flash");
+            Badges.spawnTapSparks(e.clientX || 180, e.clientY || 240, item.emoji);
+            promptMsg.textContent = `${item.letter} for ${item.anchorEn}！${item.anchorZh} ${item.emoji}`;
+            Speech.speakLetter(item.letter, item.anchorEn, item.anchorZh, state.bilingual);
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      function renderQuest() {
+        lockClick = false;
+        replayBtn.style.display = "inline-flex";
+        grid.className = "choice-grid two-col";
+        const group = Curriculum.LETTER_GROUPS[groupIdx];
+        const pool = [...group.items].sort(() => Math.random() - 0.5).slice(0, 3);
+        targetItem = pool[Math.floor(Math.random() * pool.length)];
+
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        promptPup.innerHTML = Badges.pupAvatarSvg("skye", 64);
+        promptMsg.textContent = `${name}，哪一顆氣球是字母 ${targetItem.letter}？`;
+
+        const speakTarget = () => {
+          Speech.speakSequence([
+            { text: `Where is letter ${targetItem.letter}?`, lang: "en-US", rate: 0.82 },
+            ...(state.bilingual ? [{ text: `${name}，請點字母 ${targetItem.letter}`, lang: "zh-TW", rate: 0.94 }] : [])
+          ]);
+        };
+        replayBtn.onclick = () => { Sfx.unlock(); speakTarget(); };
+
+        grid.innerHTML = "";
+        pool.forEach((item) => {
+          const card = document.createElement("button");
+          card.className = "big-card balloon-card";
+          card.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${item.color})`;
+          card.innerHTML = `
+            <div class="balloon-letter" style="font-size:3.8rem;">${item.letter}</div>
+            <div class="balloon-anchor" style="font-size:1.4rem;">🎈</div>
+          `;
+          card.onclick = (e) => {
+            if (lockClick) return;
+            Sfx.unlock();
+            if (item.letter === targetItem.letter) {
+              lockClick = true;
+              Sfx.success();
+              card.innerHTML = `
+                <div style="font-size:3.4rem;">${item.emoji}</div>
+                <div class="balloon-anchor">${item.letter} · ${item.anchorEn}</div>
+              `;
+              card.classList.add("correct-flash");
+              Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, item.emoji);
+              starsInRound += 1;
+              Rewards.addStar(1);
+              updateStarsUI();
+              if (starsInRound >= 3) {
+                Rewards.addBone(1);
+                setTimeout(() => {
+                  Rewards.showCelebration({
+                    onReplay: () => {
+                      starsInRound = 0;
+                      updateStarsUI();
+                      renderQuest();
+                    }
+                  });
+                }, 750);
+              } else {
+                Speech.speakPraise(state, `${item.letter} for ${item.anchorEn}!`);
+                setTimeout(renderQuest, 1750);
+              }
+            } else {
+              Sfx.gentleTry();
+              card.classList.remove("gentle-shake");
+              void card.offsetWidth;
+              card.classList.add("gentle-shake");
+              Speech.speakSequence([{ text: `這是 ${item.letter}，我們再找 ${targetItem.letter} 喔！`, lang: "zh-TW", rate: 0.94 }]);
+            }
+          };
+          grid.appendChild(card);
+        });
+
+        speakTarget();
+      }
+
+      function refresh() {
+        if (mode === "explore") renderExplore();
+        else renderQuest();
+      }
+
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock(); Sfx.pop();
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          starsInRound = 0;
+          updateStarsUI();
+          refresh();
+        };
+      });
+
+      renderGroupTabs();
+      updateStarsUI();
+      refresh();
+    });
+  </script>
+</body>
+</html>

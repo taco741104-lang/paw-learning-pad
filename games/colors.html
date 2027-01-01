@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎨 顏色救援隊 | 汪汪隊任務學習平板</title>
+  <link rel="stylesheet" href="../shared/pad-theme.css" />
+  <style>
+    .color-card {
+      min-height: 165px;
+      border-width: 5px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .color-card .color-en { font-size: 1.7rem; font-weight: 900; }
+    .color-card .color-zh { font-size: 1.05rem; font-weight: 800; opacity: 0.95; }
+    .color-card.yellow-text { color: #713f12; text-shadow: none; }
+  </style>
+</head>
+<body>
+  <div class="sky-decor" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+  </div>
+
+  <main class="pad-shell">
+    <div class="pad-bezel">
+      <div class="pad-screen">
+        <header class="top-bar">
+          <div class="top-left">
+            <button id="home-btn" class="toy-btn small-icon hold-home-btn" title="長按返回大廳">
+              <span class="hold-progress"></span>
+              <span>🏠 大廳</span>
+            </button>
+            <div class="pill-badge">🎨 顏色救援隊</div>
+          </div>
+          <div class="top-right">
+            <div class="mission-stars" id="star-bar">
+              <span class="star-slot">⭐</span><span class="star-slot">⭐</span><span class="star-slot">⭐</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="control-strip">
+          <div class="segment-group">
+            <button class="seg-btn active" data-mode="explore">👀 自由點點看</button>
+            <button class="seg-btn" data-mode="quest">⭐ 萊德出任務</button>
+          </div>
+          <div class="segment-group" id="difficulty-group" style="display:none;">
+            <button class="seg-btn active" data-count="2">簡單 (2選1)</button>
+            <button class="seg-btn" data-count="4">進階 (4選1)</button>
+          </div>
+        </div>
+
+        <div class="prompt-banner">
+          <div id="prompt-pup"></div>
+          <p id="prompt-msg" class="prompt-text">點點看每個狗狗徽章是什麼顏色吧！</p>
+          <button id="replay-prompt-btn" class="toy-btn small-icon" style="display:none;">🔊 再聽一次</button>
+        </div>
+
+        <div id="cards-grid" class="choice-grid three-col"></div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="../shared/badges.js"></script>
+  <script defer src="../shared/sfx.js"></script>
+  <script defer src="../shared/speech.js"></script>
+  <script defer src="../shared/rewards.js"></script>
+  <script defer src="../data/curriculum.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { Badges, Sfx, Speech, Rewards, Curriculum } = window.PupPad;
+      const COLORS = Curriculum.COLORS;
+
+      Rewards.bindHomeButton(document.getElementById("home-btn"));
+
+      let mode = "explore";
+      let optionCount = 2;
+      let targetColor = null;
+      let starsInRound = 0;
+      let lockClick = false;
+
+      const grid = document.getElementById("cards-grid");
+      const promptMsg = document.getElementById("prompt-msg");
+      const promptPup = document.getElementById("prompt-pup");
+      const replayBtn = document.getElementById("replay-prompt-btn");
+      const diffGroup = document.getElementById("difficulty-group");
+
+      function updateStarsUI() {
+        document.querySelectorAll("#star-bar .star-slot").forEach((el, idx) => {
+          el.classList.toggle("lit", idx < starsInRound);
+        });
+      }
+
+      function renderExplore() {
+        diffGroup.style.display = "none";
+        replayBtn.style.display = "none";
+        grid.className = "choice-grid three-col";
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+
+        promptPup.innerHTML = Badges.pupAvatarSvg(state.favoritePup, 64);
+        promptMsg.textContent = `${name}，點點看每個狗狗徽章是什麼顏色！`;
+
+        grid.innerHTML = "";
+        COLORS.forEach((c) => {
+          const pup = Badges.PUPS[c.pupId];
+          const card = document.createElement("button");
+          card.className = "big-card color-card" + (c.id === "yellow" ? " yellow-text" : "");
+          card.style.background = `linear-gradient(160deg, ${c.hex}ee, ${c.hex})`;
+          card.style.borderColor = "#ffffff";
+          card.innerHTML = `
+            <div>${Badges.badgeSvg(c.pupId, 74)}</div>
+            <div class="color-en">${c.en}</div>
+            <div class="color-zh">${c.zh} · ${pup.nameZh}</div>
+          `;
+          card.onclick = (e) => {
+            Sfx.unlock();
+            Sfx.pop();
+            card.classList.remove("correct-flash");
+            void card.offsetWidth;
+            card.classList.add("correct-flash");
+            Badges.spawnTapSparks(e.clientX || 180, e.clientY || 240, "✨");
+            promptPup.innerHTML = Badges.pupAvatarSvg(c.pupId, 64);
+            promptMsg.textContent = `${c.en}！${c.zh}（${pup.nameZh}的徽章）`;
+            Speech.speakWord(c.en, `${c.zh}，${pup.nameZh}`, state.bilingual);
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      function speakQuestion() {
+        if (!targetColor) return;
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+        Speech.speakSequence([
+          { text: `Where is ${targetColor.en}?`, lang: "en-US", rate: 0.84 },
+          ...(state.bilingual ? [{ text: `${name}，請找找看哪一個是${targetColor.zh}？`, lang: "zh-TW", rate: 0.94 }] : [])
+        ]);
+      }
+
+      function nextQuestion() {
+        lockClick = false;
+        diffGroup.style.display = "inline-flex";
+        replayBtn.style.display = "inline-flex";
+        grid.className = optionCount === 2 ? "choice-grid two-col" : "choice-grid two-col";
+
+        const pool = [...COLORS].sort(() => Math.random() - 0.5).slice(0, optionCount);
+        targetColor = pool[Math.floor(Math.random() * pool.length)];
+        const state = Rewards.getState();
+        const name = Rewards.getDisplayName(state);
+
+        promptPup.innerHTML = Badges.pupAvatarSvg(targetColor.pupId, 64);
+        promptMsg.textContent = `${name}，哪一個是 ${targetColor.en}（${targetColor.zh}）？`;
+
+        grid.innerHTML = "";
+        pool.forEach((c) => {
+          const card = document.createElement("button");
+          card.className = "big-card color-card" + (c.id === "yellow" ? " yellow-text" : "");
+          card.style.background = `linear-gradient(160deg, ${c.hex}ee, ${c.hex})`;
+          card.style.borderColor = "#ffffff";
+          card.innerHTML = `
+            <div>${Badges.badgeSvg(c.pupId, 82)}</div>
+            <div class="color-en">${c.en}</div>
+          `;
+          card.onclick = (e) => {
+            if (lockClick) return;
+            Sfx.unlock();
+            if (c.id === targetColor.id) {
+              lockClick = true;
+              Sfx.success();
+              card.classList.add("correct-flash");
+              Badges.spawnTapSparks(e.clientX || 200, e.clientY || 260, "⭐");
+              starsInRound += 1;
+              Rewards.addStar(1);
+              updateStarsUI();
+
+              if (starsInRound >= 3) {
+                Rewards.addBone(1);
+                setTimeout(() => {
+                  Rewards.showCelebration({
+                    onReplay: () => {
+                      starsInRound = 0;
+                      updateStarsUI();
+                      nextQuestion();
+                    }
+                  });
+                }, 650);
+              } else {
+                Speech.speakPraise(state, `${c.en}!`);
+                setTimeout(nextQuestion, 1500);
+              }
+            } else {
+              Sfx.gentleTry();
+              card.classList.remove("gentle-shake");
+              void card.offsetWidth;
+              card.classList.add("gentle-shake");
+              Speech.speakSequence([
+                { text: `這是${c.zh}喔，${name}再找找看${targetColor.zh}！`, lang: "zh-TW", rate: 0.94 }
+              ]);
+            }
+          };
+          grid.appendChild(card);
+        });
+
+        speakQuestion();
+      }
+
+      replayBtn.onclick = () => {
+        Sfx.unlock();
+        Sfx.pop();
+        speakQuestion();
+      };
+
+      document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock();
+          Sfx.pop();
+          document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          starsInRound = 0;
+          updateStarsUI();
+          if (mode === "explore") renderExplore();
+          else nextQuestion();
+        };
+      });
+
+      document.querySelectorAll("[data-count]").forEach((btn) => {
+        btn.onclick = () => {
+          Sfx.unlock();
+          Sfx.pop();
+          document.querySelectorAll("[data-count]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          optionCount = Number(btn.dataset.count);
+          if (mode === "quest") nextQuestion();
+        };
+      });
+
+      updateStarsUI();
+      renderExplore();
+    });
+  </script>
+</body>
+</html>

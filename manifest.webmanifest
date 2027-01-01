@@ -1,0 +1,19 @@
+{
+  "name": "汪汪隊任務學習平板 | Pup Learning Pad",
+  "short_name": "汪汪任務平板",
+  "description": "專為 3 歲幼兒設計的點選式雙語學習與安全故事互動平板",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7dd3fc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
