@@ -467,14 +467,15 @@
           return;
         }
         lastTap = now;
+        Rewards.showToast("🔒 請長按「家長」0.75 秒（或連點兩下）開啟設定", 1800);
         const start = now;
         pInterval = setInterval(() => {
-          holdBar.style.width = Math.min(100, ((Date.now() - start) / 700) * 100) + "%";
+          holdBar.style.width = Math.min(100, ((Date.now() - start) / 750) * 100) + "%";
         }, 30);
         pTimer = setTimeout(() => {
           clearParentHold();
           openSetup(true);
-        }, 700);
+        }, 750);
       });
       ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => parentBtn.addEventListener(ev, clearParentHold));
 

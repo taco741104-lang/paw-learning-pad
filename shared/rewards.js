@@ -10,7 +10,7 @@
     enName: "",
     favoritePup: "chase",
     bilingual: true,
-    holdToExit: false, // false = 點一下「大廳」立即返回；家長可自行開啟長按防誤觸
+    holdToExit: true, // 預設需長按 0.75 秒返回大廳（防幼兒誤觸）；家長可於設定關閉
     stars: 0,
     bones: 0,
     storyBadges: [],
@@ -59,8 +59,23 @@
     return addBone(1);
   }
 
+  function showToast(msg, duration = 2000) {
+    let tip = document.getElementById("pup-hold-hint");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "pup-hold-hint";
+      tip.style.cssText =
+        "position:fixed;top:18px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;font-size:1rem;z-index:99;box-shadow:0 8px 20px rgba(0,0,0,0.25);text-align:center;max-width:90vw;";
+      document.body.appendChild(tip);
+    }
+    tip.textContent = msg;
+    tip.style.display = "block";
+    clearTimeout(tip._hideTimer);
+    tip._hideTimer = setTimeout(() => { tip.style.display = "none"; }, duration);
+  }
+
   /**
-   * 綁定「回大廳」按鈕：預設點一下立即返回（若家長開啟 holdToExit 則需長按 700ms，並有提示）
+   * 綁定「回大廳」按鈕：預設需長按 0.75 秒返回（防幼兒誤觸），按下去立刻顯示字幕說明
    */
   function bindHomeButton(btnEl, homeUrl = "../index.html") {
     if (!btnEl) return;
@@ -68,7 +83,7 @@
     let timer = null;
     let interval = null;
     let startedAt = 0;
-    const HOLD_MS = 700;
+    const HOLD_MS = 750;
 
     function cancelHold() {
       if (timer) clearTimeout(timer);
@@ -84,21 +99,6 @@
       global.location.href = homeUrl;
     }
 
-    function showHoldHint() {
-      let tip = document.getElementById("hold-home-hint");
-      if (!tip) {
-        tip = document.createElement("div");
-        tip.id = "hold-home-hint";
-        tip.style.cssText =
-          "position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;font-size:0.95rem;z-index:99;box-shadow:0 6px 16px rgba(0,0,0,0.22);";
-        document.body.appendChild(tip);
-      }
-      tip.textContent = "🔒 請長按「大廳」0.7 秒返回";
-      tip.style.display = "block";
-      clearTimeout(tip._hideTimer);
-      tip._hideTimer = setTimeout(() => { tip.style.display = "none"; }, 1600);
-    }
-
     btnEl.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       const s = getState();
@@ -106,6 +106,7 @@
         goHome();
         return;
       }
+      showToast("🔒 防誤觸保護：請按住「大廳」0.75 秒返回...", 1800);
       startedAt = Date.now();
       interval = setInterval(() => {
         const pct = Math.min(100, ((Date.now() - startedAt) / HOLD_MS) * 100);
@@ -116,7 +117,9 @@
 
     ["pointerup", "pointercancel"].forEach((evt) => {
       btnEl.addEventListener(evt, () => {
-        if (timer && getState().holdToExit) showHoldHint();
+        if (timer && getState().holdToExit) {
+          showToast("🔒 請長按「大廳」0.75 秒即可回到主選單", 2200);
+        }
         cancelHold();
       });
     });
@@ -180,6 +183,7 @@
     addStar,
     addBone,
     unlockStoryBadge,
+    showToast,
     bindHomeButton,
     showCelebration
   };
